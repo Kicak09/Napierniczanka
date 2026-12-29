@@ -1,0 +1,36 @@
+# Testuje grę, buduje Napierniczanka.exe na prawdziwym Windowsie i sprawdza, czy działa.
+# Plik do pobrania (Releases) wystawia tylko z gałęzi main.
+name: Napierniczanka.exe
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22.24.0 }
+      - run: node --test
+      - run: node tools/build.mjs win
+      - run: node tools/smoke.mjs dist/Napierniczanka.exe
+      - name: START-Windows.bat bez zainstalowanego Node.js
+        shell: cmd
+        env: { NO_OPEN: '1', PORT: '3988' }
+        run: |
+          set "PATH=C:\Windows\System32;C:\Windows"
+          start "gra" /b cmd /c START-Windows.bat < nul
+          curl --retry 60 --retry-delay 2 --retry-connrefused -sf http://127.0.0.1:3988/info
+      - uses: actions/upload-artifact@v4
+        with: { name: Napierniczanka, path: dist/Napierniczanka.exe }
+      - name: Publikacja
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view gra >/dev/null 2>&1 || gh release create gra --target "$GITHUB_SHA" --title "Napierniczanka do pobrania" --notes "Pobierz Napierniczanka.exe i kliknij dwa razy. Nic nie trzeba instalować."
+          gh release upload gra dist/Napierniczanka.exe --clobber

@@ -1,0 +1,35 @@
+// Tryby, przyprawy (mutatory) i ustawienia. lina: mapa z ekranami i metą, reszta gra na arenie.
+export const MODES = {
+  lina: { name: 'Bieg po tort', desc: 'Dwie drużyny. Zabij, przejmij pęd i biegnij na swój koniec mapy. Kto wbiegnie na tort, wygrywa.', force: 2, min: 2, line: true, relay: true },
+  rzeznia: { name: 'Siekanina', desc: 'Każdy na każdego. Wygrywa, kto pierwszy zbierze komplet zabójstw.', teams: true, min: 2, goal: 10, time: true },
+  ostatni: { name: 'Ostatnia kruszyna', desc: 'Masz kilka żyć. Z czasem piec zwęża arenę. Wygrywa ostatni cały.', teams: true, min: 2, lives: true },
+  krol: { name: 'Król blatu', desc: 'Pojedynki jeden na jednego. Zwycięzca zostaje, reszta czeka w kolejce. Strącenie króla daje tyle punktów, ile miał z rzędu.', min: 3, duel: true, goal: 10, time: true },
+  walek: { name: 'Złoty wałek', desc: 'Kto trzyma złoty wałek, ten zbiera punkty. Zabij go i odbierz.', teams: true, min: 2, goal: 40, time: true },
+  zakalec: { name: 'Gorący zakalec', desc: 'Ktoś ma zakalec, który zaraz wybuchnie. Traf kogoś, żeby go oddać.', min: 3 },
+  plesn: { name: 'Pleśń', desc: 'Jeden piernik jest spleśniały i zaraża każdego, kogo zabije. Przetrwaj do końca.', min: 3, time: true },
+  kradziez: { name: 'Kradzież tortu', desc: 'Dwie drużyny. Zabierz przeciwnikom kawałek tortu i zanieś do siebie.', force: 2, min: 2, goal: 3, time: true },
+  najazd: { name: 'Najazd mrówek', desc: 'Wszyscy razem przeciw falom mrówek. Co piątą falę przychodzi królowa.', min: 1, coop: true, lives: true },
+  szef: { name: 'Walka z szefem', desc: 'Szef ma kilka żyć. Trafiajcie, aż padnie, i nie dajcie się mrówkom.', min: 1, coop: true, lives: true, hidden: true },
+  rozgrzewka: { name: 'Rozgrzewka', desc: 'Bez punktów. Każdy uczy się swoim tempem.', min: 1, time: true, hidden: true },
+};
+export const MODE_IDS = Object.keys(MODES).filter(m => !MODES[m].hidden);
+// Układ wieczoru: jeden mecz, turniej mieszany, drabinka 1 na 1, wyprawa dla śmiałków.
+export const PLANS = {
+  mecz: { name: 'Jeden mecz', desc: 'Wybierasz tryb i mapę.' },
+  turniej: { name: 'Turniej', desc: 'Co runda inny tryb i inna, trudniejsza mapa. Punkty się sumują.' },
+  drabinka: { name: 'Drabinka', desc: 'Pojedynki 1 na 1 aż do finału. Reszta obstawia i kibicuje.' },
+  wyprawa: { name: 'Wyprawa', desc: 'Od 1 do 4 osób razem przez wszystkie mapy, od najłatwiejszej. Po każdej wybieracie ulepszenie.' },
+};
+export const SPICES = {
+  imbir: { name: 'Imbir', desc: 'Wszystko o jedną czwartą szybciej.' }, anyz: { name: 'Anyż', desc: 'Słaba grawitacja.' }, pieprz: { name: 'Pieprz', desc: 'Zabity wybucha. Uważaj, kogo dźgasz z bliska.' },
+  cynamon: { name: 'Cynamon', desc: 'Co życie losowa broń.' }, gozdzik: { name: 'Goździk', desc: 'Tylko rzuty zabijają, a broń szybko wraca do ręki.' }, kardamon: { name: 'Kardamon', desc: 'Bez broni. Przewróć i dobij.' },
+  wanilia: { name: 'Wanilia', desc: 'Drugi skok w powietrzu.' }, galka: { name: 'Gałka muszkatołowa', desc: 'Wielkie głowy, łatwiej trafić górą.' }, maslo: { name: 'Masło', desc: 'Cała podłoga jest śliska.' }, maka: { name: 'Mąka', desc: 'Gęsta mgła. Widać tylko z bliska.' },
+};
+export const SPICE_IDS = Object.keys(SPICES);
+export const DEFAULTS = { plan: 'mecz', mode: 'lina', map: 'losowa', active: 0, teams: 0, rounds: 2, lives: 3, time: 150, bots: 0, botLevel: 2, spices: [], open: false, mercy: true, crowd: true, runda: 6 };
+// Ulepszenia na wyprawie. Dotyczą całej drużyny graczy.
+export const PERKS = {
+  zakwas: { name: 'Zakwas', desc: 'Wracacie po śmierci o połowę szybciej.' }, nogi: { name: 'Szybkie nóżki', desc: 'Biegacie o 12% szybciej.' }, polewa: { name: 'Podwójna polewa', desc: 'Co życie jeden cios Was nie zabija.' },
+  sprezyna: { name: 'Sprężysty spód', desc: 'Drugi skok w powietrzu.' }, palnik: { name: 'Gorąca krew', desc: 'Moc broni odnawia się dwa razy szybciej.' }, dluga: { name: 'Długa ręka', desc: 'Zasięg większy o 5 pikseli.' }, przytulnie: { name: 'Pewna garda', desc: 'Okno parady dłuższe o połowę.' }, najemnik: { name: 'Najemnik', desc: 'Dołącza do Was pomocnik.' },
+};
+export const PERK_IDS = Object.keys(PERKS);

@@ -1,0 +1,13 @@
+{
+  "name": "napierniczanka",
+  "version": "1.0.0",
+  "description": "Napierniczanka: szermierka piernikami na telewizor, sterowana telefonami",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test",
+    "balans": "node tools/balance.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

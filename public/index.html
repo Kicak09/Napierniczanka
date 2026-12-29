@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Napierniczanka</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/host.css"></head>
+<body>
+<canvas id="cv"></canvas>
+<section id="title" class="scr on"><canvas class="logo" role="img" aria-label="Napierniczanka"></canvas><p class="sub">Szermierka piernikami na telefony i telewizor</p><button id="go" class="big">Zaczynamy</button><p class="hint">Kliknij albo naciśnij Enter</p></section>
+<section id="lobby" class="scr">
+  <div class="left"><canvas class="logo" aria-hidden="true"></canvas>
+    <div class="join" id="join"><canvas id="qr" width="400" height="400" role="img" aria-label="Kod QR do dołączenia telefonem"></canvas><p class="how">Zeskanuj telefonem<br>w tej samej sieci Wi-Fi</p><p class="url" id="url"></p><button id="ip" class="link" hidden>Nie działa? Pokaż inny adres</button></div>
+    <div class="local"><button id="addkb">+ Gracz na klawiaturze</button><button id="full">Pełny ekran</button><button id="snd">Dźwięk: wł.</button></div></div>
+  <div class="mid"><h2><span id="cnt">0</span> <small id="cntt">graczy</small></h2><div id="cards"></div><p id="keys" hidden></p></div>
+  <div class="right"><h2>Przepis na wieczór</h2><div id="opts"></div><div class="go2"><button id="school">Rozgrzewka</button><button id="start" class="big">Do pieca!</button></div><p class="hint" id="caphint"></p></div>
+</section>
+<section id="intro" class="scr thru"><div class="box"><p id="i-round"></p><h1 id="i-mode"></h1><p id="i-desc"></p><div class="mapline"><b id="i-map"></b><span id="i-stars"></span><em id="i-trick"></em></div><p id="i-mut"></p><p id="i-key"></p></div><div id="count"></div></section>
+<div id="lessons" hidden></div>
+<div id="crowd" hidden><b>Trybuna</b><div class="bar"><i></i></div><div class="vote"></div></div>
+<section id="trip" class="scr"><div id="t-path"></div><div class="tbox"><canvas id="t-gran" width="24" height="28" aria-hidden="true"></canvas><div><h1 id="t-title"></h1><p id="t-say"></p><p id="t-hearts"></p></div></div><div id="t-offer"></div><button id="t-go" class="big">Ruszamy</button></section>
+<section id="results" class="scr"><h1 id="r-title"></h1><div class="rtop"><canvas id="podium"></canvas><figure id="r-crumb"><canvas id="replay"></canvas><figcaption id="r-cap"></figcaption></figure></div><div id="r-plan"></div><div class="rcols"><div id="r-table"></div><div id="r-awards"></div></div><div class="go2"><button id="again">Rewanż</button><button id="next" class="big">Dalej</button></div></section>
+<section id="pause" class="scr"><div class="panel"><h1>Pauza</h1><button data-c="resume" class="big">Gramy dalej</button><button data-c="quit">Zakończ i wróć do poczekalni</button></div></section>
+<section id="closet" class="scr"><div class="panel wide2"><h1>Szafa i zbrojownia</h1><div class="cl"><canvas id="c-cv" width="220" height="200"></canvas><div id="c-rows"></div></div><p id="c-info"></p><button id="c-ok" class="big">Gotowe</button></div></section>
+<section id="busy" class="scr"><div class="panel"><h1 id="b-title"></h1><p id="b-text"></p><button id="b-btn" class="big"></button></div></section>
+<div id="msg" role="status"></div>
+<script type="module" src="/js/host.js"></script></body></html>

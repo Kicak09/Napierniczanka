@@ -1,0 +1,22 @@
+// Moce broni. Każda ma wyraźny rozruch, więc da się na nią zareagować.
+import { WEAPONS } from '../data/weapons.js';
+import { BAND } from './world.js';
+const done = (w, f, n) => { if (f.t >= n) w.set(f, 'free'); }, slow = f => { f.vx *= f.ground ? .84 : .99; };
+const hit = (f, o) => { f.S = { bands: [1], reach: 30, dead: 0, spec: WEAPONS[f.sw] ? WEAPONS[f.sw].spec : 'Kopniak', ...o }; };
+export const SPECS = {
+  piesc: { step(w, f) { slow(f); if (f.t === 6) f.vx += f.face * 2; if (f.t >= 6 && f.t < 10) hit(f, { reach: 18, bands: [1, 2], fling: true }); done(w, f, 24); } },
+  rozen: { step(w, f) { if (f.t < 8) slow(f); if (f.t === 8) { f.vx = f.face * 6.6; f.vy = -2; f.ground = false; f.plat = null; w.ev('swing', { id: f.id, x: f.x, y: f.y - 20 }); } if (f.t >= 8 && f.t < 22) hit(f, { reach: 30 }); if (f.t > 22) slow(f); done(w, f, 38); } },
+  noz: { step(w, f) { slow(f); if (f.t === 18) { f.vx += f.face * 2.6; w.ev('swing', { id: f.id, x: f.x, y: f.y - 30, heavy: 1 }); } if (f.t >= 18 && f.t < 23) hit(f, { reach: 28, bands: [0, 1, 2], sure: true, heavy: true }); done(w, f, 46); } },
+  trzepaczka: { step(w, f, i, mv) { f.whirl = f.t > 3 && f.t < 45; f.vx += (Math.sign(Math.abs(i.x) > .3 ? i.x : 0) * .9 * mv.slow - f.vx) * .2; if (f.t % 9 === 0 && f.whirl) w.ev('whirl', { id: f.id, x: f.x, y: f.y - 22 }); done(w, f, 54); } },
+  widelec: { step(w, f) { slow(f); if (f.t === 11) f.vx += f.face * 2.4; if (f.t >= 11 && f.t < 15) hit(f, { reach: 41, dead: 12, bands: [f.gEff], lock: true }); done(w, f, 36); } },
+  lyzeczki: { step(w, f) { f.vx += (f.face * 1.1 - f.vx) * .2; const q = f.t - 5, n = Math.floor(q / 6); if (q >= 0 && n < 5 && q % 6 < 2) { if (q % 6 === 0) { f.shit.clear(); w.ev('swing', { id: f.id, x: f.x, y: f.y - 20 }); } f.jab = [0, 1, 2, 1, 0][n]; hit(f, { reach: 20, bands: [f.jab] }); } done(w, f, 46); } },
+  walek: { step(w, f) { if (f.t < 8) slow(f); else if (f.t < 40) { f.low = true; f.vx = f.face * 3.9; hit(f, { reach: 9, bands: [1, 2], trip: true, flat: true, sure: true, heavy: true }); if (f.wall) f.t = 40; if (f.t % 8 === 0) w.ev('rumble', { x: f.x, y: f.y }); } else { f.low = false; slow(f); } done(w, f, 54); } },
+  laska: { step(w, f) { slow(f); if (f.t >= 11 && f.t < 16) hit(f, { reach: 96, bands: [f.gEff], hook: true, dead: 10 }); done(w, f, f.shit.size ? 26 : 46); } },
+  patelnia: { step(w, f) { slow(f); f.batting = f.t >= 7 && f.t < 18; if (f.t === 9) { f.vx += f.face * 2; w.ev('swing', { id: f.id, x: f.x, y: f.y - 26, heavy: 1 }); } if (f.t >= 9 && f.t < 15) hit(f, { reach: 25, bands: [1, 0], fling: true }); if (f.t >= 36) f.batting = false; done(w, f, 36); } },
+  precel: { step(w, f) { slow(f); if (f.t === 12) { w.shoot(f, { w: 'precel', y: f.y - 34, band: 0, vx: f.face * 6, vy: -2.4, arc: .1, range: 230, boom: true, big: true }); f.w = null; f.unarmed = 0; w.ev('throw', { id: f.id, x: f.x, y: f.y - 30 }); } done(w, f, 30); } },
+  wykalaczki: { can: f => f.picks > 0, step(w, f) { slow(f); if (f.t === 11) { const n = Math.min(3, f.picks); [1, 0, 2].slice(0, n).forEach(b => w.shoot(f, { w: 'wykalaczki', pick: true, y: f.y - BAND[b], band: b, vx: f.face * 7.4, range: 170 })); f.picks -= n; w.ev('throw', { id: f.id, x: f.x, y: f.y - 20 }); } done(w, f, 34); } },
+  tluczek: { step(w, f) { if (f.t < 7) slow(f); if (f.t === 7) { f.vy = -6.2; f.vx = f.face * 2.4; f.ground = false; f.plat = null; f.fell = 0; } if (f.t > 9 && !f.fell) { f.vy += .22; if (f.ground) { f.fell = f.t; w.ev('quake', { x: f.x, y: f.y }); for (const e of w.fighters) if (w.live(e) && w.foe(f, e) && e.ground && Math.abs(e.x - f.x) < 76 && Math.abs(e.y - f.y) < 26 && e.act !== 'down') w.knock(e, f, Math.sign(e.x - f.x) || 1, 2); } } if (f.fell) { f.vx *= .6; if (f.t > f.fell + 20) { f.fell = 0; w.set(f, 'free'); } } else if (f.t > 150) w.set(f, 'free'); } },
+  lopata: { step(w, f) { slow(f); f.batting = f.t >= 12 && f.t < 21; if (f.t === 12) w.ev('swing', { id: f.id, x: f.x, y: f.y - 8, heavy: 1 }); if (f.t >= 12 && f.t < 20) hit(f, { reach: 56, bands: [2], trip: true, sure: true }); if (f.t >= 42) f.batting = false; done(w, f, 42); } },
+  rekaw: { step(w, f) { slow(f); if (f.t === 10) { w.shoot(f, { k: 'lukier', y: f.y - BAND[f.gEff], band: f.gEff, vx: f.face * 5.8, range: 160 }); w.ev('squirt', { id: f.id, x: f.x, y: f.y - 20 }); } done(w, f, 27); } },
+  chochla: { step(w, f) { slow(f); if (f.t === 11) { w.shoot(f, { k: 'kisiel', y: f.y - 34, band: 1, vx: f.face * 3.7, vy: -3.6, range: 999 }); w.ev('squirt', { id: f.id, x: f.x, y: f.y - 30 }); } done(w, f, 30); } },
+};
