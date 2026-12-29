@@ -17,6 +17,7 @@ import { Turniej, Drabinka, Wyprawa, shuffle, mapFor } from './plans.js';
 import { Sound } from './audio.js';
 import { Net } from './host/net.js';
 import { School, LESSONS } from './host/school.js';
+import { Touch } from './host/touch.js';
 import { newInput, press, packet, toSim, KB, kbDir, kbDown, padStep, readPad } from './host/input.js';
 
 const $ = id => document.getElementById(id), pick = a => a[Math.floor(Math.random() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -63,7 +64,7 @@ addEventListener('keydown', e => {
   if (phase === 'game' && !paused) { KB.forEach((k, n) => { const p = players.get(101 + n); if (p) kbDown(p.input, k, e.code); }); if (/Arrow|Space/.test(e.code)) e.preventDefault(); }
 });
 function locals() {
-  KB.forEach((k, n) => { const p = players.get(101 + n); if (p) kbDir(p.input, k); });
+  KB.forEach((k, n) => { const p = players.get(101 + n); if (p && p.kind === 'kb') kbDir(p.input, k); });
   for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g) continue; const pid = 111 + g.index, p = players.get(pid); if (p) p.prev = padStep(p.input, g, p.prev); else if (phase === 'lobby' && players.size < 16 && readPad(g).btn.some(Boolean)) addLocal(pid, 'gpad', 'Pad ' + (g.index + 1)); }
 }
 // Telefon odzywa się co najmniej co 0,6 s. Gdy zamilknie, postać staje, a po 3 s walczy za gracza bot, aż wróci.
@@ -86,7 +87,7 @@ function cards() {
     if (p.kind === 'pad') c.append(el('div', 'tag' + (p.ready ? ' ok' : ''), p.ready ? 'Gotowy' : 'Wybiera')); else { c.append(el('div', 'tag', 'Kliknij: szafa')); c.onclick = () => closet(p.pid); }
     const x = el('button', 'x', '✕'); x.title = 'Usuń gracza'; x.setAttribute('aria-label', 'Usuń gracza ' + q.name); x.onclick = e => { e.stopPropagation(); if (p.kind === 'pad') net.kick(p.pid); players.delete(p.pid); lobby(); }; c.append(x); box.append(c);
   }
-  for (let i = n; i < tot; i++) box.append(el('div', 'empty', i === n ? net.off ? 'Dodaj gracza na klawiaturze albo naciśnij przycisk na padzie' : 'Zeskanuj kod i dołącz' : ''));
+  for (let i = n; i < tot; i++) box.append(el('div', 'empty', i === n ? touch ? 'Przeciwników ustawisz niżej, w polu Boty' : net.off ? 'Dodaj gracza na klawiaturze albo naciśnij przycisk na padzie' : 'Zeskanuj kod i dołącz' : ''));
   const kb = l.filter(p => p.kind === 'kb'); $('keys').hidden = !kb.length; $('keys').textContent = kb.map(p => `${p.profile.name}: ${KB[p.pid - 101].txt}.`).join(' ');
 }
 function setOpt(k, v) {
@@ -221,6 +222,8 @@ function cmd(pid, c, v) {
 }
 
 // ——— Pętla ———
+// Wersja pokazowa na telefonie: kontroler leży na obrazie gry.
+const touch = net.off && matchMedia('(pointer: coarse)').matches ? new Touch(b => { const p = players.get(101); if (p) packet(p.input, [101, ...b]); }, () => pause(!paused)) : null;
 let cardI = 0, lobF = 0, prev = performance.now(), acc = 0, stT = 0; const inputs = new Map();
 function step() { for (const f of world.fighters) { const p = players.get(f.id); if (!p || p.kind === 'bot') continue; const away = !p.on || p.kind === 'pad' && p.inAt && performance.now() - p.inAt > 3000; f.bot = away ? 2 : 0; inputs.set(f.id, toSim(p.input)); } world.step(inputs); if (school) school.step(world); }
 function events(quiet) {
@@ -239,6 +242,7 @@ function frame(now) {
   const fast = world.sp.has('imbir') ? 1.25 : 1, slow = phase === 'game' && world.over && endT < .9 ? .3 : 1; if (!paused && phase !== 'intro') { acc += raw * fast * slow; let n = 0; while (acc >= 1 / 60 && n++ < 6) { acc -= 1 / 60; step(); events(quiet); } if (n >= 6) acc = 0; }
   if (phase === 'game' && !paused) { reel.grab(); if (best && best.wait > 0 && (best.wait -= raw * 60) <= 0) best.film = reel.take(); crowdStep(raw); if (world.over) { endT += raw; if (best && !best.film && endT > 1) best.film = reel.take(); if (endT > (school ? 1.4 : 3)) return finish(); } }
   if (quiet && world.over) attract(); if (phase !== 'lobby' && phase !== 'trip' || ++lobF % 2 === 0) R.draw(world, paused ? 0 : raw * slow, { plain: quiet });
+  if (touch) { const p = players.get(101); touch.sync(inMatch() && !paused, world && world.byId.get(101), p && COLORS[p.profile.color][0]); }
   if (phase === 'lobby') { const l = [...players.values()].filter(p => p.cv && p.cv.isConnected); for (let i = 0; i < Math.min(l.length, 3); i++) stage(l[cardI++ % l.length], now / 1000); if (clP) face($('c-cv'), clP.profile, now / 1000, clP.profile.weapon); }
   if (phase === 'results') { podT += raw; podium(); film(); if (autoNext > 0) { autoNext -= raw; $('next').textContent = `${plan && plan.kind === 'drabinka' ? 'Następny pojedynek' : 'Następna runda'} (${Math.max(0, Math.ceil(autoNext))})`; if (autoNext <= 0) next(); } } if (phase === 'trip') { granny(now / 1000); if (autoNext > 0) { autoNext -= raw; if (!plan.offer) $('t-go').textContent = `Ruszamy (${Math.max(0, Math.ceil(autoNext))})`; if (autoNext <= 0) { if (plan.offer) tally(true); else next(); } } }
   if ((stT += raw) > .2 && phase === 'game') { stT = 0; states(); }
@@ -252,7 +256,7 @@ function granny(t) { const c = $('t-gran'), g = c.getContext('2d'); g.clearRect(
 // ——— Kod QR, start ———
 let info = null, ipIdx = 0; function drawQR(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), s = Math.floor(400 / (n + 4)), o = Math.floor((400 - n * s) / 2), g = $('qr').getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 400); g.fillStyle = '#2a1218'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect(o + x * s, o + y * s, s, s); }
 async function address() { if (net.off) { $('join').hidden = true; return; } const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); let base = location.origin; try { info = await (await fetch('/info')).json(); } catch { } if (local && info && info.addresses.length) { const a = info.addresses[ipIdx % info.addresses.length]; base = `http://${a.address}:${info.port}`; $('ip').hidden = info.addresses.length < 2; } $('url').textContent = base.replace('http://', '') + '/p'; drawQR(base + '/p'); if (local && info && !info.addresses.length) msg('Nie widzę sieci lokalnej. Połącz komputer z Wi-Fi i odśwież stronę.'); }
-function begin() { if (phase !== 'title') return; S.start(); if (net.off && !players.has(101)) addLocal(101, 'kb', 'Ty'); show('lobby'); drawOpts(); cards(); sendLobby(); S.music('poczekalnia', 98, true); }
+function begin() { if (phase !== 'title') return; S.start(); if (net.off && !players.has(101)) { addLocal(101, touch ? 'touch' : 'kb', 'Ty'); if (opt.plan === 'mecz' && !opt.bots) setOpt('bots', 1); } show('lobby'); drawOpts(); cards(); sendLobby(); S.music('poczekalnia', 98, true); }
 $('go').onclick = begin; $('start').onclick = start; $('school').onclick = rehearse; $('next').onclick = $('t-go').onclick = next; $('again').onclick = rematch; $('ip').onclick = () => { ipIdx++; address(); };
 $('addkb').onclick = () => { const pid = !players.has(101) ? 101 : !players.has(102) ? 102 : 0; if (pid) addLocal(pid, 'kb', 'Klawisz ' + (pid - 100)); else msg('Na jednej klawiaturze mieszczą się dwie osoby'); $('addkb').blur(); };
 $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => msg('Naciśnij F11, żeby włączyć pełny ekran')); };

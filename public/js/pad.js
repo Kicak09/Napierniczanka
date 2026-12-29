@@ -5,10 +5,11 @@ import { MODES, MODE_IDS, PLANS, SPICES, SPICE_IDS, PERKS } from './data/modes.j
 import { MAPS, MAP_IDS } from './data/maps.js';
 import { photoPixels, idle, sprite, OX, OY, BW, BH } from './gfx/fighterArt.js';
 import { drawWeapon } from './gfx/weaponArt.js';
-import { Buf, INK, col, tones } from './gfx/pixel.js';
+import { Buf, INK } from './gfx/pixel.js';
 import { Wallet, trials, priceOf } from './pad/wallet.js';
 import { Link } from './pad/link.js';
 import { Ctl } from './pad/ctl.js';
+import { drawCookie, drawRing, drawKnob } from './pad/art.js';
 
 const $ = id => document.getElementById(id), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; }, pick = a => a[Math.floor(Math.random() * a.length)];
 const mem = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } }, json = k => { try { return JSON.parse(mem.get(k) || '{}') || {}; } catch { return {}; } };
@@ -81,17 +82,7 @@ function frame(now) {
   requestAnimationFrame(frame); if (document.hidden || playing() || !$('menu') || now - demo.last < 40) return; const dt = Math.min(.1, (now - demo.last) / 1000); demo.last = now; if (!$('sheet').hidden || !$('stand').hidden) return; const over = want ? { [want.kind]: want.id } : {};
   const big = $('demo'), id = want && want.kind === 'weapon' ? want.id : eff().weapon, pose = big && tab === 'bron' ? demoPose(id, dt) : { w: id }; fig($('prev'), looks(over), { w: id, ...(ready ? { act: 'win' } : {}) }, now / 1000, 26, 63); if (big) fig(big, looks(over), pose, now / 1000, 40, 72);
 }
-const C1 = { a: '#e8274b', s: '#8a4fd8', j: '#3f8ad0', d: '#2f9a6a', u: '#d8862a' }, ICON = { j: ['....#....', '...###...', '..#####..', '.#######.', '...###...', '...###...', '...###...'], d: ['.#######.', '.#######.', '.#######.', '.#######.', '..#####..', '...###...', '....#....'], fist: ['.######..', '#########', '#########', '#########', '.#######.', '..#####..'] };
-// Przycisk to ciastko z lukrem w swoim kolorze. MOC pokazuje, ile zostało do odnowienia.
-function disc(n, r, c, fill = 1) { const b = new Buf(n, n), m = n / 2, R = r - 1.6; b.next(); b.disc(m - .5, m + .4, r, tones('#c47a3a')); b.next(); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x - m + .5, y - m + 1.4); if (d < R + ((x * 7 + (y > m ? 3 : 0)) % 5) * .3) b.on(x, y, y / n > 1 - fill * .95 ? (d > R - 2.4 && y > m ? c[0] : d < R - 1.6 && d > R - 3 && y < m * .55 ? c[2] : c[1]) : col('#7a5c4c')); } b.outline(INK); return b; }
-function cookie(k, fill = 1, w) {
-  const cv = $('b-' + k).querySelector('canvas'), b = disc(44, 20, tones(C1[k]), fill), ic = ICON[k] || (w ? null : ICON.fist); b.flush(); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 44, 44); g.drawImage(b.cv, 0, 0);
-  if (ic) { g.fillStyle = '#fff6e6'; ic.forEach((r, y) => [...r].forEach((q, x) => q === '#' && g.fillRect(x * 2 + 13, y * 2 + 11, 2, 2))); return; }
-  const t = new Buf(44, 44), long = { lopata: 9, widelec: 11 }[w] || 14; t.next(); drawWeapon(t, w, long, 27 + (14 - long) * .4, -.62, k === 'u' && w === 'wykalaczki' ? { pick: true } : {}); t.outline(INK); t.flush(); g.drawImage(t.cv, k === 'u' ? 2 : 0, -1); if (k === 'u') { g.fillStyle = '#fff6e6'; for (const [x, y, n] of [[7, 14, 7], [5, 19, 8], [7, 24, 5]]) g.fillRect(x, y, n, 1); }
-}
-// Gałka: trzy pasy to trzy wysokości gardy. Świeci ten, w którym trzymasz broń.
-function ring(n) { const cv = $('ring'), g = cv.getContext('2d'), c = teamCol || COLORS[me.color][0]; g.clearRect(0, 0, 48, 48); for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const d = Math.hypot(x - 23.5, y - 23.5), z = Math.floor(y / 16); if (d > 23.6) continue; g.fillStyle = d > 21.6 ? '#fff6e6' : d > 20.4 ? '#2a1218' : (y === 16 || y === 32) ? '#2a1218' : z === n ? c : '#5a3240'; g.fillRect(x, y, 1, 1); } }
-{ const b = disc(24, 10.6, tones('#fff1dc')); b.flush(); $('knob').getContext('2d').drawImage(b.cv, 0, 0); }
+const cookie = (k, fill, w) => drawCookie($('b-' + k).querySelector('canvas'), k, fill, w), ring = n => drawRing($('ring'), n, teamCol || COLORS[me.color][0]); drawKnob($('knob'));
 function buttons() { const w = st.w ?? eff().weapon, W = WEAPONS[w], key = [w, st.c, ctl.playing].join(); if (key === buttons.k) return; buttons.k = key; cookie('a', 1, w); cookie('u', w ? 1 : 0, w); cookie('j'); cookie('d'); cookie('s', 1 - (st.c || 0) / 6, w); $('wn').textContent = W ? `${W.name}. MOC: ${W.spec}` : 'Gołe ręce. Podnieś broń z ziemi'; }
 function mug() { const c = $('mug'), g = c.getContext('2d'), { cv } = sprite(looks(teamCol ? { team: teamCol } : {}), idle({ w: null }), 0); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 44, 34); g.drawImage(cv, OX - 20, OY - 50, 44, 34, 0, 0, 44, 34); }
 function theme() { docEl.style.setProperty('--c', teamCol || COLORS[me.color][0]); mug(); buttons(); ring(ctl.g ?? 1); cash(); }
