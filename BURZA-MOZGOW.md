@@ -43,6 +43,10 @@ Dziesięciu krytyków to **role odegrane przez AI**, nie prawdziwi ludzie. Każd
 | Obstawianie za własne okruszki | Można by przegrać uzbierane bronie. Typowanie jest darmowe. |
 | Mewa, kot i rączka porywające pierniki | Śmierć znienacka, przed którą ostrzegało trzech krytyków. |
 
+## Zmiana po pierwszej wersji
+
+Pierwsze postacie miały lukier, miny, guziki i cieniowanie. Były za bardzo skomplikowane i źle wyglądały. Teraz to płaskie sylwetki w jednym kolorze, a miny i lukry zniknęły ze sklepu. Kto je kupił, dostaje z powrotem okruszki. Najbliżej był tu sceptyk: ostrzegał, że ozdoby zasłaniają wysokość broni.
+
 ## Pomysły na później
 
 - Kara za ciągłe uciekanie w trybach na arenie

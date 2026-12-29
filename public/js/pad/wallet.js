@@ -1,12 +1,13 @@
 // Portfel w telefonie: okruszki, kupione rzeczy i dwie bronie dnia na próbę. Bez prawdziwych pieniędzy.
 import { WEAPONS, WEAPON_IDS, GEAR } from '../data/weapons.js';
-import { HATS, ICINGS, FACES } from '../data/cosmetics.js';
-const LISTS = { hat: HATS, icing: ICINGS, face: FACES };
+import { HATS } from '../data/cosmetics.js';
+// Ozdoby, których już nie ma w sklepie: oddajemy za nie pełną cenę.
+const GONE = { 'icing:muszka': 80, 'icing:kratka': 100, 'icing:serce': 120, 'icing:paski': 80, 'icing:zamek': 160, 'icing:szkielet': 240, 'icing:ludowy': 240, 'face:zeby': 80, 'face:jezyk': 80, 'face:okulary': 160, 'face:opaska': 120, 'face:zakochany': 120, 'hat:wąsy': 80 };
 export const START = 150;
-export const priceOf = (kind, id) => kind === 'weapon' ? (WEAPONS[id] || {}).price ?? 0 : kind === 'gear' ? (GEAR[id] || {}).price ?? 0 : ((LISTS[kind] || []).find(q => q.id === id) || {}).price ?? 0;
+export const priceOf = (kind, id) => kind === 'weapon' ? (WEAPONS[id] || {}).price ?? 0 : kind === 'gear' ? (GEAR[id] || {}).price ?? 0 : kind === 'hat' ? (HATS.find(q => q.id === id) || {}).price ?? 0 : 0;
 export function trials(day = new Date()) { let s = day.getFullYear() * 372 + day.getMonth() * 31 + day.getDate(); const l = WEAPON_IDS.filter(k => WEAPONS[k].price), out = []; while (out.length < 2) { s = (s * 16807 + 7) % 2147483647; const k = l[s % l.length]; if (!out.includes(k)) out.push(k); } return out; }
 export class Wallet {
-  constructor(store) { this.store = store; let d = {}; try { d = JSON.parse(store.get('pierniki-portfel') || '{}'); } catch { } this.c = Number.isFinite(d.c) ? d.c : START; this.own = Array.isArray(d.own) ? d.own : []; this.seen = Array.isArray(d.seen) ? d.seen : []; }
+  constructor(store) { this.store = store; let d = {}; try { d = JSON.parse(store.get('pierniki-portfel') || '{}'); } catch { } this.c = Number.isFinite(d.c) ? d.c : START; this.own = Array.isArray(d.own) ? d.own : []; this.seen = Array.isArray(d.seen) ? d.seen : []; const back = this.own.filter(k => k in GONE); if (back.length) { this.own = this.own.filter(k => !(k in GONE)); this.c += back.reduce((a, k) => a + GONE[k], 0); this.save(); } }
   save() { this.store.set('pierniki-portfel', JSON.stringify({ c: this.c, own: this.own, seen: this.seen })); }
   has(kind, id) { return !priceOf(kind, id) || this.own.includes(kind + ':' + id); }
   // open: gospodarz otworzył wszystko (bronie i stroje, ale nie ozdoby)

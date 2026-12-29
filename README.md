@@ -46,10 +46,14 @@ Przyciski w telefonie możesz przesunąć i powiększyć: **Ułóż przyciski**.
 
 Pierwszy raz? Kliknij **Rozgrzewka**. Jedenaście krótkich zadań uczy wszystkiego, każdego w jego tempie.
 
+## Postacie
+
+Maksymalnie proste: płaska sylwetka w jednym kolorze, okrągła głowa, dwie kropki oczu. Bez cieni, obrysów i min. Dzięki temu z drugiego końca pokoju widać to, co ważne: kto jest kim i na jakiej wysokości trzyma broń.
+
 ## Zawartość
 
 - **14 broni**, każda z własnym ruchem, mocą i słabością: od Rożna i Trzepaczki po Łopatę piekarską i Rękaw cukierniczy
-- **7 strojów**, zawsze coś za coś, oraz czapki, lukry, miny, kolory dżemu, okrzyk i **własne zdjęcie jako twarz**
+- **7 strojów**, zawsze coś za coś, oraz 16 kolorów, czapki, okrzyk i **własne zdjęcie jako twarz**
 - **16 map** o trudności od 1 do 5, każda z jedną własną zasadą
 - **9 trybów**, w tym drużynowe i wspólna obrona przed mrówkami
 - **Turniej** z coraz trudniejszymi mapami, **drabinka** 1 na 1 i **Wyprawa** dla 1–4 osób: 16 etapów, 4 szefów, ulepszenia

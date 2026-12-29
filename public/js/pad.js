@@ -1,6 +1,6 @@
 // Telefon: zbrojownia i sklep, wygląd, panel kapitana, trybuna i kontroler.
 import { WEAPONS, WEAPON_IDS, GEAR, GEAR_IDS } from './data/weapons.js';
-import { COLORS, TEAMS, HATS, ICINGS, FACES, has } from './data/cosmetics.js';
+import { COLORS, TEAMS, HATS, has } from './data/cosmetics.js';
 import { MODES, MODE_IDS, PLANS, SPICES, SPICE_IDS, PERKS } from './data/modes.js';
 import { MAPS, MAP_IDS } from './data/maps.js';
 import { photoPixels, idle, sprite, OX, OY, BW, BH } from './gfx/fighterArt.js';
@@ -15,8 +15,8 @@ const $ = id => document.getElementById(id), el = (t, c, s) => { const e = docum
 const mem = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } }, json = k => { try { return JSON.parse(mem.get(k) || '{}') || {}; } catch { return {}; } };
 const rid = () => Array.from({ length: 18 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
 const token = (location.hash.match(/t=([\w-]{6,40})/) || [])[1] || mem.get('pierniki-t') || rid(); if (!location.hash.includes('t=')) { mem.set('pierniki-t', token); if (mem.get('pierniki-t') !== token) try { history.replaceState(null, '', '#t=' + token); } catch { } }
-const free = l => l.filter(q => !q.price), me = { name: '', color: Math.floor(Math.random() * 16), hat: pick(free(HATS)).id, icing: pick(free(ICINGS)).id, face: pick(free(FACES)).id, weapon: 'rozen', gear: 'brak', cry: '', photo: null, ...json('pierniki-ja') };
-if (!WEAPONS[me.weapon]) me.weapon = 'rozen'; if (!GEAR[me.gear]) me.gear = 'brak'; if (!has(HATS, me.hat)) me.hat = 'brak'; if (!has(ICINGS, me.icing)) me.icing = 'klasyk'; if (!has(FACES, me.face)) me.face = 'usmiech'; if (!COLORS[me.color]) me.color = 0;
+const me = { name: '', color: Math.floor(Math.random() * 16), hat: 'brak', weapon: 'rozen', gear: 'brak', cry: '', photo: null, ...json('pierniki-ja') };
+if (!WEAPONS[me.weapon]) me.weapon = 'rozen'; if (!GEAR[me.gear]) me.gear = 'brak'; if (!has(HATS, me.hat)) me.hat = 'brak'; delete me.icing; delete me.face; if (!COLORS[me.color]) me.color = 0;
 const cfg = { size: 1, pos: {}, float: true, flip: false, vib: true, ...json('pierniki-cfg') }, wal = new Wallet(mem), saveCfg = () => mem.set('pierniki-cfg', JSON.stringify(cfg));
 let pid = 0, L = null, tab = 'bron', ready = false, st = {}, teamCol = null, look = null, want = null, lesson = '', px = null, tip = null, tipped = null, cr = { p: 0, v: 0 }, voted = null, got = [], place = null, sheetK = '', perkPick = null, standOff = false, T0 = performance.now();
 const vib = p => { if (cfg.vib && navigator.vibrate) try { navigator.vibrate(p); } catch { } }, playing = () => ctl.playing;
@@ -27,7 +27,7 @@ const link = new Link(token, { conn: s => { $('conn').hidden = !s; $('conn').tex
 const cmd = (c, v) => link.send({ t: 'cmd', c, v }), ctl = new Ctl(cfg, link, { vib, save: saveCfg, guard: n => ring(n) });
 $('conn').onclick = () => link.resume(); const isCap = () => !!L && L.cap === pid, inGame = () => !!L && (L.phase === 'intro' || L.phase === 'game'), inLobby = () => !L || L.phase === 'lobby' || L.phase === 'title';
 // Do gry idzie tylko to, co naprawdę masz. Gdy gospodarz zamknie zbrojownię, wracasz do Rożna.
-const eff = () => { const o = L && L.open, q = { ...me }; if (!wal.can('weapon', q.weapon, o)) q.weapon = 'rozen'; if (!wal.can('gear', q.gear, o)) q.gear = 'brak'; if (!wal.has('hat', q.hat)) q.hat = 'brak'; if (!wal.has('icing', q.icing)) q.icing = 'klasyk'; if (!wal.has('face', q.face)) q.face = 'usmiech'; return q; };
+const eff = () => { const o = L && L.open, q = { ...me }; if (!wal.can('weapon', q.weapon, o)) q.weapon = 'rozen'; if (!wal.can('gear', q.gear, o)) q.gear = 'brak'; if (!wal.has('hat', q.hat)) q.hat = 'brak'; return q; };
 let photoAt = null, sent = ''; const ptag = p => p ? p.length + p.slice(-24) : '';
 function sendProfile(again) { if (!link.ok || photoAt === null) return; const keep = ptag(me.photo) === photoAt, q = { ...eff(), name: me.name.trim() || 'Gracz ' + pid }; delete q.px; if (keep) delete q.photo; const j = JSON.stringify(q); if (!again && keep && j === sent) return; sent = j; photoAt = ptag(me.photo); link.send({ t: 'profile', profile: q, keep }); }
 let pT; function profile(now) { mem.set('pierniki-ja', JSON.stringify(me)); clearTimeout(pT); pT = setTimeout(sendProfile, now ? 0 : 300); theme(); }
@@ -72,9 +72,11 @@ for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEven
 const btn = (s, f, c) => { const b = el('button', c, s); b.onclick = f; return b; };
 if (me.photo) loadPhoto(); function loadPhoto() { px = null; if (!me.photo) return; const i = new Image(); i.onload = () => { px = photoPixels(i); mug(); if (tab === 'wyglad' && !crop) page(); }; i.src = me.photo; }
 const looks = (over = {}) => ({ ...eff(), photo: null, px, ...over });
-function wIcon(cv, id, dim) { const b = new Buf(56, 38); b.next(); const long = id === 'lopata', k = long ? .8 : .6; drawWeapon(b, id, long ? 10 : 15, long ? 28 : 27, -k * .8); b.outline(INK); b.flush(); cv.width = 56; cv.height = 38; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(b.cv, 0, 0); if (dim) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = dim; g.fillRect(0, 0, 56, 38); } }
-function headIcon(cv, over) { cv.width = 58; cv.height = 38; const { cv: src } = sprite(looks(over), idle({ w: null }), 0), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, OX - 27, OY - 53, 58, 38, 0, 0, 58, 38); }
-function bodyIcon(cv, over) { cv.width = 88; cv.height = 58; const { cv: src } = sprite(looks(over), idle({ w: null }), 0), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, OX - 42, OY - 53, 88, 58, 0, 0, 88, 58); }
+function wIcon(cv, id, dim) { const b = new Buf(56, 38), long = id === 'lopata', k = long ? .8 : .6; drawWeapon(b, id, long ? 10 : 15, long ? 28 : 27, -k * .8); b.flush(); cv.width = 56; cv.height = 38; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(b.cv, 0, 0); if (dim) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = dim; g.fillRect(0, 0, 56, 38); } board(g); }
+// Ciemna podkładka: na niej widać i jasną broń, i każdy kolor postaci.
+function board(g) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#4a2434'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalCompositeOperation = 'source-over'; }
+function headIcon(cv, over) { cv.width = 58; cv.height = 38; const { cv: src } = sprite(looks(over), idle({ w: null }), 0), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, OX - 27, OY - 53, 58, 38, 0, 0, 58, 38); board(g); }
+function bodyIcon(cv, over) { cv.width = 88; cv.height = 58; const { cv: src } = sprite(looks(over), idle({ w: null }), 0), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, OX - 42, OY - 53, 88, 58, 0, 0, 88, 58); board(g); }
 const fig = (c, l, f, t, x, y) => { const { cv } = sprite(l, idle(f), t), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height); g.drawImage(cv, x - OX, y - OY, BW, BH); };
 // Podgląd broni: na zmianę cios na losową wysokość i moc, dokładnie tymi klatkami, które widać w grze.
 let demo = { t: 0, band: 1, k: 0, last: 0 }; function demoPose(id, dt) { const w = WEAPONS[id]; demo.t += dt * 60; const len = demo.k % 3 === 2 ? 48 : w.s + w.a + w.r, T = demo.t - 26; if (T > len) { demo.t = 0; demo.k++; demo.band = [1, 0, 2][demo.k % 3]; } if (T < 0) return { w: id }; if (demo.k % 3 === 2) return { w: id, act: 'spec', sw: id, t: T, guard: 1, gEff: 1, jab: [0, 1, 2][Math.max(0, Math.floor((T - 5) / 6)) % 3], ground: true }; return { w: id, act: 'att', t: T, guard: demo.band, A: { band: demo.band, s: w.s, a: w.a, r: w.r, heavy: w.heavy } }; }
@@ -117,9 +119,9 @@ function page() {
     const id = want && want.kind === 'gear' ? want.id : eff().gear, g = GEAR[id], d = el('div', 'info'), c = el('canvas'), r = el('div'); c.id = 'demo'; c.width = 105; c.height = 77; r.append(el('h3', '', g.name)); const a = el('p'), b = el('p'); a.append(el('b', '', 'Plus: '), g.plus); b.append(el('b', '', 'Minus: '), g.minus); r.append(a, b); d.append(c, r); if (want && want.kind === 'gear') d.append(buyBtn('gear', id)); p.append(d);
     tiles(p, 'gear', GEAR_IDS.map(k => [k, GEAR[k].name]), (cv, k) => bodyIcon(cv, { gear: k })); h('Coś za coś'); P('Żaden strój nie zatrzyma ciosu z ręki. Każdy coś daje i coś zabiera.');
   } else if (tab === 'wyglad') {
-    if (crop) return photoPage(p); if (want) { const l = { hat: HATS, icing: ICINGS, face: FACES }[want.kind], b = el('div', 'buy'); b.append(el('span', '', l.find(q => q.id === want.id).name), buyBtn(want.kind, want.id)); p.append(b); }
-    h('Kolor dżemu'); const c = el('div', 'cols'), used = new Set(L ? L.players.filter(q => q.pid !== pid).map(q => q.color) : []); COLORS.forEach(([q, n], i) => { const b = el('button', (i === me.color ? 'on' : '') + (used.has(i) ? ' no' : '')); b.style.setProperty('--q', q); b.setAttribute('aria-label', n); b.disabled = used.has(i); b.onclick = () => { me.color = i; vib(10); profile(); page(); }; c.append(b); }); p.append(c);
-    const L3 = l => l.map(q => [q.id, q.name]); h('Czapka'); tiles(p, 'hat', L3(HATS), (cv, k) => headIcon(cv, { hat: k })); h('Lukier'); tiles(p, 'icing', L3(ICINGS), (cv, k) => bodyIcon(cv, { icing: k, gear: 'brak' })); h('Mina'); tiles(p, 'face', L3(FACES), (cv, k) => headIcon(cv, { face: k, hat: 'brak', px: null }));
+    if (crop) return photoPage(p); if (want) { const b = el('div', 'buy'); b.append(el('span', '', HATS.find(q => q.id === want.id).name), buyBtn(want.kind, want.id)); p.append(b); }
+    h('Kolor'); const c = el('div', 'cols'), used = new Set(L ? L.players.filter(q => q.pid !== pid).map(q => q.color) : []); COLORS.forEach(([q, n], i) => { const b = el('button', (i === me.color ? 'on' : '') + (used.has(i) ? ' no' : '')); b.style.setProperty('--q', q); b.setAttribute('aria-label', n); b.disabled = used.has(i); b.onclick = () => { me.color = i; vib(10); profile(); page(); }; c.append(b); }); p.append(c);
+    const L3 = l => l.map(q => [q.id, q.name]); h('Czapka'); tiles(p, 'hat', L3(HATS), (cv, k) => headIcon(cv, { hat: k }));
     h('Okrzyk zwycięzcy'); const i = el('input', 'fld'); i.type = 'text'; i.maxLength = 28; i.placeholder = 'Na przykład: Kto następny?'; i.setAttribute('aria-label', 'Okrzyk zwycięzcy'); i.value = me.cry; i.oninput = () => { me.cry = i.value; profile(); }; p.append(i); h('Twarz ze zdjęcia'); photoPage(p);
   } else if (tab === 'gra') gamePage(p, h, P); else helpPage(p, h, P);
   p.scrollTop = y;

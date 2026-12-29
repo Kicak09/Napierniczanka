@@ -7,6 +7,8 @@ export function tones(h) { let t = cache.get(h); if (t) return t; const [r, g, b
 export const col = h => tones(h)[1];
 export const mixHex = (a, b, k) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 export const INK = pack(42, 18, 24);
+// Jeden płaski kolor bez cieni: tak rysujemy postacie i bronie.
+export const flat = h => { const c = col(h); return [c, c, c]; };
 
 export class Buf {
   constructor(w, h) { this.w = w; this.h = h; this.cv = typeof document !== 'undefined' ? document.createElement('canvas') : null; if (this.cv) { this.cv.width = w; this.cv.height = h; this.g = this.cv.getContext('2d'); this.img = this.g.createImageData(w, h); this.px = new Uint32Array(this.img.data.buffer); } else this.px = new Uint32Array(w * h); this.id = new Uint8Array(w * h); this.part = 1; this.flip = false; }
@@ -23,10 +25,10 @@ export class Buf {
   disc(x, y, r, t) { this.cap(x, y, x, y, r, r, t); }
   line(x0, y0, x1, y1, c, w = 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; this.set(x, y, c); if (w > 1) { this.set(x + 1, y, c); this.set(x, y + 1, c); this.set(x + 1, y + 1, c); } if (w > 2) { this.set(x - 1, y, c); this.set(x, y - 1, c); } } }
   rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.set(x + i, y + j, c); }
-  // Obrys na zewnątrz i ciemniejsza krawędź między częściami ciała.
-  outline(c = INK) {
+  // Obrys na zewnątrz, a z inner także ciemniejsza krawędź między częściami.
+  outline(c = INK, inner = true) {
     const { w, h, px, id } = this, o = this.tmp || (this.tmp = new Uint32Array(w * h)); o.set(px);
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (!px[i]) { if (px[i - 1] || px[i + 1] || px[i - w] || px[i + w]) o[i] = c; } else { const p = id[i]; if (id[i - 1] > p || id[i + 1] > p || id[i - w] > p || id[i + w] > p) o[i] = dim(px[i]); } }
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (!px[i]) { if (px[i - 1] || px[i + 1] || px[i - w] || px[i + w]) o[i] = c; } else if (inner) { const p = id[i]; if (id[i - 1] > p || id[i + 1] > p || id[i - w] > p || id[i + w] > p) o[i] = dim(px[i]); } }
     px.set(o);
   }
   flash(c) { for (let i = 0; i < this.px.length; i++) if (this.px[i]) this.px[i] = c; }
