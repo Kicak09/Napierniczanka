@@ -42,7 +42,7 @@ export const RULES = {
       for (const f of w.fighters) if (f.act === 'dead' && --f.wait <= 0) {
         if (inEnd && f.team !== w.lead) { f.wait = 10; continue; } let g = f; const q = w.queue[f.team]; if (!f.lost && q.length) { q.push(f.id); w.set(f, 'bench'); g = w.byId.get(q.shift()); w.ev('relay', { id: g.id, off: f.id }); } f.lost = false;
         const D = w.dir(g.team), ahead = w.lead != null && g.team !== w.lead; let x = w.lead == null ? w.cam - D * (h - 40) : ahead ? w.cam + d * (h - 34) : w.cam - d * (h - 60); x = w.safeX(x, ahead ? -d : 1); w.spawn(g, x, null, Math.sign(w.cam - x) || D); }
-      if (front) { const t = w.lead; if (d > 0 ? front.x >= w.goal[0] : front.x <= w.goal[1]) { w.wins[t]++; front.score++; front.st.style += 5; w.pause = Math.max(...w.wins) >= w.o.rounds ? 200 : 150; w.ev('goal', { id: front.id, team: t, x: front.x, y: front.y }); for (const f of A) { if (f.team === t) w.set(f, 'win'); } } }
+      if (front) { const t = w.lead; if (d > 0 ? front.x >= w.goal[0] : front.x <= w.goal[1]) { w.wins[t]++; front.score++; front.st.style += 5; w.pause = Math.max(...w.wins) >= w.o.rounds ? 200 : 150; front.vx = 0; w.ev('goal', { id: front.id, team: t, x: front.x, y: front.y }); for (const f of A) { if (f.team === t) w.set(f, 'win'); } } }
     },
     kill(w, e, by) { if (w.pause) return; const t = by ? by.team : 1 - e.team, n = live(w, e.team).length; if (by) by.score = by.st.kills; if (w.lead === t) return; w.mom++; if (w.lead == null || n === 0 || w.mom >= Math.ceil(Math.min(w.act, w.fighters.filter(f => f.team === e.team).length) / 2)) { w.lead = t; w.mom = 0; w.ev('lead', { team: t, id: by ? by.id : 0 }); } },
     want(w, f) { if (w.lead === f.team) return { x: w.goal[f.team] + w.dir(f.team) * 30, run: true }; const g = w.front && w.byId.get(w.front); return g ? { x: g.x } : null; },
@@ -99,7 +99,7 @@ export const RULES = {
   },
   // Walka z szefem na wyprawie: szef ma kilka żyć, a co jakiś czas woła mrówki.
   szef: {
-    init(w) { for (const f of w.fighters) f.team = 1; const n = w.fighters.length; startArena(w); w.nid = 500; w.won = false; const b = w.o.boss || {}; const q = w.add({ id: 490, name: b.name || 'Szef', team: 2, bot: b.bot || 3, weapon: b.weapon || 'tluczek', gear: b.gear, kind: 'szef', scale: 1.55, hp: (b.hp || 4) + (n - 1) * 2 }); q.maxHp = q.hp; w.boss = q.id; const x = w.safeX(w.L.w * .84, -1); w.spawn(q, x, null, -1); q.inv = 60; w.call = 600; },
+    init(w) { for (const f of w.fighters) f.team = 1; const n = w.fighters.length; startArena(w); w.nid = 500; w.won = false; const b = w.o.boss || {}; const q = w.add({ id: 490, name: b.name || 'Szef', team: 2, bot: b.bot || 3, weapon: b.weapon || 'tluczek', gear: b.gear, cls: b.cls, kind: 'szef', scale: 1.55, hp: (b.hp || 4) + (n - 1) * 2 }); q.maxHp = q.hp; w.boss = q.id; const x = w.safeX(w.L.w * .84, -1); w.spawn(q, x, null, -1); q.inv = 60; w.call = 600; },
     step(w) {
       crowdCam(w); if (w.over) return; back(w); const P = w.fighters.filter(f => f.team === 1), q = w.byId.get(w.boss), fin = won => { w.won = won; P.forEach(f => { f.score = f.st.kills; }); w.end(rank(w, f => f.st.kills)); };
       if (P.every(f => f.out)) return fin(false); if (q.act === 'dead') { if (!q.fallen) return fin(true); if (--q.wait <= 0) { q.fallen = false; w.spawn(q, w.safeX(w.L.w / 2, 1), null, -1); q.inv = 60; } }

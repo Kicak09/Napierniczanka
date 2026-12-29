@@ -53,7 +53,7 @@ const photoTag = p => p ? p.length + p.slice(-24) : '';
 function cleanProfile(p) {
   const s = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, '').slice(0, n);
   const photo = typeof p.photo === 'string' && p.photo.length < 150000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.photo) ? p.photo : null;
-  return { name: s(p.name, 12).trim() || 'Gracz', color: Math.max(0, Math.min(15, p.color | 0)), hat: s(p.hat, 20), icing: s(p.icing, 20), face: s(p.face, 20), weapon: s(p.weapon, 20), gear: s(p.gear, 20), cry: s(p.cry, 28), photo };
+  return { name: s(p.name, 12).trim() || 'Gracz', color: Math.max(0, Math.min(15, p.color | 0)), hat: s(p.hat, 20), cls: s(p.cls, 20), power: s(p.power, 20), weapon: s(p.weapon, 20), gear: s(p.gear, 20), cry: s(p.cry, 28), photo };
 }
 
 export function createServer() {

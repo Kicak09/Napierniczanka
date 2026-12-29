@@ -10,7 +10,7 @@ export class Wallet {
   constructor(store) { this.store = store; let d = {}; try { d = JSON.parse(store.get('pierniki-portfel') || '{}'); } catch { } this.c = Number.isFinite(d.c) ? d.c : START; this.own = Array.isArray(d.own) ? d.own : []; this.seen = Array.isArray(d.seen) ? d.seen : []; const back = this.own.filter(k => k in GONE); if (back.length) { this.own = this.own.filter(k => !(k in GONE)); this.c += back.reduce((a, k) => a + GONE[k], 0); this.save(); } }
   save() { this.store.set('pierniki-portfel', JSON.stringify({ c: this.c, own: this.own, seen: this.seen })); }
   has(kind, id) { return !priceOf(kind, id) || this.own.includes(kind + ':' + id); }
-  // open: gospodarz otworzył wszystko (bronie i stroje, ale nie ozdoby)
+  // open: gospodarz otworzył wszystko (bronie i zbroje, ale nie ozdoby)
   can(kind, id, open) { return this.has(kind, id) || (kind === 'weapon' || kind === 'gear') && !!open || kind === 'weapon' && trials().includes(id); }
   buy(kind, id) { const p = priceOf(kind, id); if (this.has(kind, id) || this.c < p) return false; this.c -= p; this.own.push(kind + ':' + id); this.save(); return true; }
   // Wypłata liczy się raz, nawet gdy po zerwaniu przyjdzie drugi raz.

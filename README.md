@@ -1,8 +1,8 @@
 # Napierniczanka
 
-Szermierka piernikami na telewizor, sterowana telefonami. Jeden cios i po pierniku. Przejmij pęd, przebiegnij przez całą mapę i wskocz na tort.
+Szermierka na telewizor, sterowana telefonami. Jeden cios i po walce. Przejmij pęd, przebiegnij przez całą mapę i wskocz na tort.
 
-![Walka na rynku](docs/walka.png)
+![Walka na Wzgórzu Burz](docs/walka.png)
 
 To oryginalna gra w gatunku szybkich pojedynków na jeden cios. Ma własne postacie, bronie, mapy, grafikę i muzykę. Nie zawiera niczego z innych gier.
 
@@ -41,43 +41,50 @@ Podczas gry internet nie jest potrzebny. Najlepiej działa w Chrome lub Edge.
 | RZUT | Broń leci na wysokości gardy. Potem walczysz pięściami, aż podniesiesz inną. |
 | MOC | Zagranie Twojej broni. Odnawia się po chwili. |
 | SKOK | Krótki lub wysoki, zależnie od przytrzymania. |
+| SUPER | Twoja supermoc, gdy kapitan je włączy. Świeci, kiedy jest gotowa. |
 
-Przyciski w telefonie możesz przesunąć i powiększyć: **Ułóż przyciski**. Jest też tryb dla leworęcznych. Można grać na klawiaturze (dwie osoby) i na padach. Pauza: Esc lub II na telefonie.
+**Telefon trzymaj poziomo.** Cały ekran telefonu (kontroler, sklep i ustawienia) jest ułożony w poziomie. Jeśli masz zablokowany obrót, obraz obróci się sam.
+
+Przyciski możesz przesunąć i powiększyć: **Przyciski**. Jest też tryb dla leworęcznych. Można grać na klawiaturze (dwie osoby) i na padach. Pauza: Esc lub II na telefonie.
 
 Pierwszy raz? Kliknij **Rozgrzewka**. Jedenaście krótkich zadań uczy wszystkiego, każdego w jego tempie.
 
 ## Postacie
 
-Maksymalnie proste: płaska sylwetka w jednym kolorze, okrągła głowa, dwie kropki oczu. Bez cieni, obrysów i min. Dzięki temu z drugiego końca pokoju widać to, co ważne: kto jest kim i na jakiej wysokości trzyma broń.
+Maksymalnie proste: smukła, płaska sylwetka w jednym kolorze, z dużych pikseli. Bez twarzy, cieni i obrysów. Tła mają po kilka przygaszonych barw. Dzięki temu z drugiego końca pokoju widać to, co ważne: kto jest kim i na jakiej wysokości trzyma broń.
 
 ## Zawartość
 
-- **14 broni**, każda z własnym ruchem, mocą i słabością: od Rożna i Trzepaczki po Łopatę piekarską i Rękaw cukierniczy
-- **7 strojów**, zawsze coś za coś, oraz 16 kolorów, czapki, okrzyk i **własne zdjęcie jako twarz**
-- **16 map** o trudności od 1 do 5, każda z jedną własną zasadą
+- **30 broni**, każda z własnym ruchem, mocą i słabością: od Szpady, Łuku i Katany po Bicz, Kosę, Hak na linie i Bomby
+- **12 klas postaci**, każda z zaletą i wadą: Łotrzyk biega szybciej, ale łatwo go odrzucić, a Olbrzym sięga dalej, ale trudno w niego nie trafić
+- **19 zbroi**, zawsze coś za coś. Najmocniejsza zatrzyma jeden cios na życie
+- **12 supermocy**, które można włączyć albo zostawić wyłączone: Błysk, Spowolnienie, Kula ognia, Sobowtór i inne
+- **24 mapy** o trudności od 1 do 5, każda z jedną własną zasadą. Do tortu biegnie się przez 2, 3 lub 4 ekrany
+- 16 kolorów, czapki, okrzyk i **własne zdjęcie jako twarz**
 - **9 trybów**, w tym drużynowe i wspólna obrona przed mrówkami
-- **Turniej** z coraz trudniejszymi mapami, **drabinka** 1 na 1 i **Wyprawa** dla 1–4 osób: 16 etapów, 4 szefów, ulepszenia
+- **Turniej** z coraz trudniejszymi mapami, **drabinka** 1 na 1 i **Wyprawa** dla 1–4 osób: 24 etapy, 6 szefów, 23 ulepszenia
 - **10 przypraw**, które zmieniają zasady, na przykład słaba grawitacja albo tylko rzuty
-- **Trybuna**: kto czeka, ten typuje zwycięzcę, klaszcze i głosuje, co spadnie na kuchnię
+- **Trybuna**: kto czeka, ten typuje zwycięzcę, klaszcze i głosuje, co spadnie na planszę
+- **Klasycznie**: jedno pole w ustawieniach zostawia samą szpadę, bez klas, zbroi i supermocy
 - Do **16 graczy**, brakujących zastąpią boty na czterech poziomach
 
-![Zbrojownia w telefonie i poczekalnia](docs/telefon.png)
+![Zbrojownia i kontroler w telefonie](docs/telefon.png)
 
 ### Mapy
 
 | Trudność | Mapy |
 |---|---|
 | ★ | Rynek w Pierniczkowie, Spiżarnia (niskie sufity) |
-| ★★ | Las cukrowych lasek (zarośla zasłaniają gardę), Kuchnia babci (trampoliny), Miodowe Bagna (miód skleja gardę) |
-| ★★★ | Mleczna Rzeka (tonące herbatniki), Waniliowy Lodowiec, Kopalnia Cukru (ciemność i wózki), Młyn Pod Zakalcem (wiatr i mąka), Zamek z marcepanu |
-| ★★★★ | Cyrk „Pod Preclem”, Fabryka Landrynek (taśmy i prasy), Wafelek Ekspres (tunel co 10 sekund) |
-| ★★★★★ | Czekoladowy Wulkan, Wnętrze Pieca, Lukrowy Kosmos (słaba grawitacja) |
+| ★★ | Las cukrowych lasek (zarośla zasłaniają gardę), Kuchnia babci (trampoliny), Miodowe Bagna (miód skleja gardę), Chmury z bezy (platformy znikają w rytmie) |
+| ★★★ | Mleczna Rzeka (tonące herbatniki), Waniliowy Lodowiec, Kopalnia Cukru (ciemność i wózki), Młyn Pod Zakalcem (wiatr i mąka), Zamek z marcepanu, Katakumby (kolce w podłodze), Dachy nocą (ciepłe powietrze z kominów), Zatopione Miasto (przypływ) |
+| ★★★★ | Cyrk „Pod Preclem”, Fabryka Landrynek (taśmy i prasy), Wafelek Ekspres (tunel co 10 sekund), Statek Widmo (pokład się przechyla), Świątynia Luster (portale), Wzgórze Burz (pioruny) |
+| ★★★★★ | Czekoladowy Wulkan, Wnętrze Pieca, Lukrowy Kosmos (słaba grawitacja), Wieża Zegarowa (koła zębate i wahadła) |
 
 ### Okruszki i zbrojownia
 
-Za każdy mecz, także przegrany, dostajesz okruszki: 40 za udział, 20 za wygraną i do 20 za styl. Kupujesz za nie bronie (150, 250 lub 400), stroje (200) i ozdoby (80–300). Okruszków nie da się kupić za prawdziwe pieniądze.
+Za każdy mecz, także przegrany, dostajesz okruszki: 40 za udział, 20 za wygraną i do 20 za styl. Kupujesz za nie bronie (150, 250 lub 400), zbroje (200, 300 lub 400) i ozdoby (80–300). Okruszków nie da się kupić za prawdziwe pieniądze.
 
-Droższa broń jest inna, nie lepsza. W teście na blisko 12 tysiącach pojedynków między botami każda wygrywała od 44 do 53% z nich. Codziennie dwie płatne bronie są na próbę za darmo, a w turnieju i drabince otwarte jest wszystko. Portfel jest w Twoim telefonie, więc przenosi się z imprezy na imprezę.
+Klasy i supermoce są za darmo. Droższa broń jest inna, nie lepsza: w teście botów każda wygrywała od 40 do 54% starć, klasy od 45 do 52%, zbroje od 41 do 55%, a supermoce od 42 do 53%. Codziennie dwie płatne bronie są na próbę za darmo, a w turnieju i drabince otwarte jest wszystko. Portfel jest w Twoim telefonie, więc przenosi się z imprezy na imprezę.
 
 ## Skąd te pomysły
 
@@ -92,7 +99,7 @@ node --test
 ```
 
 - `public/js/sim` zasady i fizyka (działają bez ekranu), `public/js/gfx` rysowanie, `public/js/host` duży ekran, `public/js/pad` telefon, `public/js/data` liczby i teksty
-- `node tools/balance.mjs` rozgrywa tysiące walk i pokazuje, czy bronie są równe
+- `node tools/balance.mjs` rozgrywa tysiące walk i pokazuje, czy bronie, klasy, zbroje i supermoce są równe (`bron`, `klasa`, `zbroja`, `moc`)
 - `node tools/demo.mjs` składa grę w jeden plik HTML (potrzebuje `esbuild`)
 
 Kroje pisma Tiny5 i Jersey są na licencji OFL, NoSleep.js i qrcode-generator na MIT. Licencje leżą obok plików.

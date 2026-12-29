@@ -35,5 +35,9 @@ export class Buf {
   flush() { this.g.putImageData(this.img, 0, 0); return this.cv; }
 }
 const dim = c => pack((c & 255) * .5 + 12, (c >> 8 & 255) * .42 + 4, (c >> 16 & 255) * .5 + 14);
-export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+export const canvas = (w, h, read) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', read ? { willReadFrequently: true } : undefined); g.imageSmoothingEnabled = false; return [c, g]; };
+// Duże piksele: każdy kwadrat 2×2 dostaje jeden kolor, a cienkie linie grubieją zamiast znikać.
+export function chunky(cv) { const g = cv.getContext('2d'), { width: w, height: h } = cv, im = g.getImageData(0, 0, w, h), u = new Uint32Array(im.data.buffer); for (let y = 0; y < h - 1; y += 2) for (let x = 0; x < w - 1; x += 2) { const i = y * w + x; u[i] = u[i + 1] = u[i + w] = u[i + w + 1] = u[i + w + 1] || u[i] || u[i + 1] || u[i + w]; } g.putImageData(im, 0, 0); return cv; }
+// Mało kolorów: jasność rysunku trafia na kilka stopni jednej palety. Dzięki temu tło jest płaskie, a postacie z niego wychodzą.
+export function poster(cv, pal, cuts) { const g = cv.getContext('2d'), im = g.getImageData(0, 0, cv.width, cv.height), u = new Uint32Array(im.data.buffer), P = pal.map(col); for (let i = 0; i < u.length; i++) { const c = u[i]; if (c >>> 24 < 90) { u[i] = 0; continue; } const l = ((c & 255) * .3 + (c >> 8 & 255) * .59 + (c >> 16 & 255) * .11) / 255; let k = 0; while (k < cuts.length && l > cuts[k]) k++; u[i] = P[k]; } g.putImageData(im, 0, 0); return cv; }
 export const rng = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;

@@ -4,14 +4,14 @@
 <title>Napierniczanka: Kontroler</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/pad.webmanifest"><link rel="stylesheet" href="/css/fonts.css"><link rel="stylesheet" href="/css/pad.css"></head>
 <body>
 <main id="menu">
-  <header><canvas id="prev" width="78" height="69" aria-hidden="true"></canvas><div class="who"><input id="name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Twoje imię" aria-label="Twoje imię"><p id="cash"></p><button id="ready" class="big">Gotowy!</button></div></header>
-  <div id="tools"><button id="lay">Ułóż przyciski</button><button id="full" hidden></button></div>
-  <nav id="tabs" role="tablist"><button data-t="bron">Broń</button><button data-t="stroj">Strój</button><button data-t="wyglad">Wygląd</button><button data-t="gra">Gra</button><button data-t="pomoc">Pomoc</button></nav>
-  <div id="page"></div>
+  <aside><canvas id="prev" width="78" height="56" aria-hidden="true"></canvas><button id="name"></button><p id="cash"></p><button id="ready" class="big">Gotowy!</button><div id="tools"><button id="lay">Przyciski</button><button id="full" hidden></button></div></aside>
+  <nav id="tabs" role="tablist"><button data-t="bron">Broń</button><button data-t="klasa">Klasa</button><button data-t="zbroja">Zbroja</button><button data-t="wyglad">Wygląd</button><button data-t="gra">Gra</button><button data-t="pomoc">Pomoc</button></nav>
+  <div id="body"><div id="page"></div><div id="side" hidden></div></div>
 </main>
 <section id="ctl" hidden>
   <div id="bar"><canvas id="mug" width="44" height="34" aria-hidden="true"></canvas><b id="score"></b><div class="mid"><p id="note"></p><p id="wn"></p></div><span id="net"></span><button id="opt" aria-label="Pauza i ustawienia">II</button></div>
   <div id="stick"><canvas id="ring" width="48" height="48"></canvas><canvas id="knob" width="24" height="24"></canvas></div>
+  <div class="b" id="b-p" hidden><canvas width="44" height="44"></canvas><em>SUPER</em></div>
   <div class="b" id="b-u"><canvas width="44" height="44"></canvas><em>RZUT</em></div>
   <div class="b" id="b-d"><canvas width="44" height="44"></canvas><em>UNIK</em></div>
   <div class="b" id="b-s"><canvas width="44" height="44"></canvas><em>MOC</em></div>
@@ -22,5 +22,6 @@
 </section>
 <section id="stand" hidden></section>
 <section id="sheet" hidden></section>
-<div id="safe"></div><div id="toast" role="status"></div><div id="conn" role="status" hidden></div>
+<section id="ask" hidden><label for="askin"></label><div><input id="askin" autocomplete="off" spellcheck="false" enterkeyhint="done"><button id="askok" class="big">Gotowe</button></div></section>
+<div id="safe"></div><div id="hud"><div id="toast" role="status"></div><div id="conn" role="status" hidden></div></div>
 <script src="/vendor/nosleep.js"></script><script type="module" src="/js/pad.js"></script></body></html>

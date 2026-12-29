@@ -1,12 +1,20 @@
 // Przyciski kontrolera: ciastka z lukrem i gałka z trzema pasami gardy.
 import { Buf, INK, col, tones } from '../gfx/pixel.js';
 import { drawWeapon } from '../gfx/weaponArt.js';
-const C1 = { a: '#e8274b', s: '#8a4fd8', j: '#3f8ad0', d: '#2f9a6a', u: '#d8862a' }, ICON = { j: ['....#....', '...###...', '..#####..', '.#######.', '...###...', '...###...', '...###...'], d: ['.#######.', '.#######.', '.#######.', '.#######.', '..#####..', '...###...', '....#....'], fist: ['.######..', '#########', '#########', '#########', '.#######.', '..#####..'] };
+const C1 = { a: '#e8274b', s: '#8a4fd8', j: '#3f8ad0', d: '#2f9a6a', u: '#d8862a', p: '#c9971a' }, ICON = { j: ['....#....', '...###...', '..#####..', '.#######.', '...###...', '...###...', '...###...'], d: ['.#######.', '.#######.', '.#######.', '.#######.', '..#####..', '...###...', '....#....'], fist: ['.######..', '#########', '#########', '#########', '.#######.', '..#####..'] };
+// Znaczki supermocy, 9 na 9 punktów.
+export const POW = {
+  blysk: ['.....##..', '....##...', '...##....', '..######.', '.######..', '....##...', '...##....', '..##.....', '..#......'], czas: ['.#######.', '..#...#..', '..#####..', '...###...', '....#....', '...#.#...', '..#.#.#..', '..#####..', '.#######.'], kula: ['....#....', '...##..#.', '..###.##.', '.#######.', '.########', '###.#####', '##...####', '.##..###.', '..#####..'],
+  sobowtor: ['..##.....', '..##.##..', '.###.##..', '####.###.', '.##.#####', '.###.##..', '.#.#.###.', '##.#.#.#.', '....##.##'], niewidka: ['.........', '..#####..', '.#.....#.', '#..###..#', '#..###..#', '#..###..#', '.#.....#.', '..#####..', '.........'], fala: ['..#####..', '.#.....#.', '#..###..#', '#.#...#.#', '#.#.#.#.#', '#.#...#.#', '#..###..#', '.#.....#.', '..#####..'],
+  skrzydla: ['.........', '##.....##', '###...###', '####.####', '#########', '.#######.', '..##.##..', '...#.#...', '.........'], piorun: ['...####..', '..####...', '..###....', '.######..', '....##...', '...##....', '...#.....', '..#......', '.........'], magnes: ['.##...##.', '.##...##.', '.........', '.##...##.', '.##...##.', '.##...##.', '.###.###.', '..#####..', '...###...'],
+  szal: ['.........', '##.....##', '.##...##.', '.........', '.##...##.', '.........', '..#####..', '.##...##.', '.#.....#.'], mroz: ['....#....', '.#..#..#.', '..#.#.#..', '...###...', '#########', '...###...', '..#.#.#..', '.#..#..#.', '....#....'], wzrost: ['....#....', '...###...', '..#####..', '.#######.', '...###...', '...###...', '.#######.', '.#######.', '.........'],
+};
+export function drawPower(cv, id, c = '#f5cf2e') { cv.width = 56; cv.height = 38; const g = cv.getContext('2d'); g.fillStyle = '#4a2434'; g.fillRect(0, 0, 56, 38); g.fillStyle = c; (POW[id] || POW.blysk).forEach((r, y) => [...r].forEach((q, x) => q === '#' && g.fillRect(x * 3 + 15, y * 3 + 6, 3, 3))); }
 function disc(n, r, c, fill = 1) { const b = new Buf(n, n), m = n / 2, R = r - 1.6; b.next(); b.disc(m - .5, m + .4, r, tones('#c47a3a')); b.next(); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const d = Math.hypot(x - m + .5, y - m + 1.4); if (d < R + ((x * 7 + (y > m ? 3 : 0)) % 5) * .3) b.on(x, y, y / n > 1 - fill * .95 ? (d > R - 2.4 && y > m ? c[0] : d < R - 1.6 && d > R - 3 && y < m * .55 ? c[2] : c[1]) : col('#7a5c4c')); } b.outline(INK); return b; }
 // fill: ile koloru wróciło (MOC odnawia się od dołu), w: broń w ręku albo nic
 export function drawCookie(cv, k, fill = 1, w) {
-  const b = disc(44, 20, tones(C1[k]), fill), ic = ICON[k] || (w ? null : ICON.fist); b.flush(); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 44, 44); g.drawImage(b.cv, 0, 0);
-  if (ic) { g.fillStyle = '#fff6e6'; ic.forEach((r, y) => [...r].forEach((q, x) => q === '#' && g.fillRect(x * 2 + 13, y * 2 + 11, 2, 2))); return; }
+  const b = disc(44, 20, tones(C1[k]), fill), ic = k === 'p' ? POW[w] || POW.blysk : ICON[k] || (w ? null : ICON.fist); b.flush(); const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 44, 44); g.drawImage(b.cv, 0, 0);
+  if (ic) { g.fillStyle = '#fff6e6'; ic.forEach((r, y) => [...r].forEach((q, x) => q === '#' && g.fillRect(x * 2 + 13, y * 2 + (k === 'p' ? 9 : 11), 2, 2))); return; }
   const t = new Buf(44, 44), long = { lopata: 9, widelec: 11 }[w] || 14; t.next(); drawWeapon(t, w, long, 27 + (14 - long) * .4, -.62, k === 'u' && w === 'wykalaczki' ? { pick: true } : {}); t.outline(INK); t.flush(); g.drawImage(t.cv, k === 'u' ? 2 : 0, -1); if (k === 'u') { g.fillStyle = '#fff6e6'; for (const [x, y, n] of [[7, 14, 7], [5, 19, 8], [7, 24, 5]]) g.fillRect(x, y, n, 1); }
 }
 // Trzy pasy to trzy wysokości gardy. Świeci ten, w którym trzymasz broń.

@@ -9,7 +9,9 @@ export function deathHint(d) {
     case 'przepasc': return 'Spadłeś. Przytrzymaj SKOK, żeby skoczyć dalej.';
     case 'plyn': return 'Rozmokłeś. Tam się nie pływa.';
     case 'prasa': return 'Prasa. Uciekaj, gdy zaczyna drżeć.';
-    case 'ogien': return 'Płomień. Czekaj, aż palnik zgaśnie.';
+    case 'ogien': return d.by ? 'Kula ognia. Przeturlaj się pod nią albo ją sparuj.' : 'Płomień. Czekaj, aż palnik zgaśnie.';
+    case 'kolce': return 'Kolce. Najpierw widać czubki, potem wyskakują.';
+    case 'piorun': return 'Piorun. Zejdź ze znaku na ziemi.';
     case 'krazek': return 'Radełko. Przeskocz je albo przeczekaj.';
     case 'wozek': return 'Wózek. Skacz, gdy miga lampa.';
     case 'wybuch': return 'Wybuch. Trzymaj się dalej.';

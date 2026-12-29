@@ -11,7 +11,8 @@ function nav(w, f, d, o) { // biegnij w stronę d, omijając przeszkody
   if (f.ground) {
     a.fly = 0; if (solid(L.px(f.x + d * 15, f.y - T - 6)) || solid(L.px(f.x + d * 10, f.y - T - 20))) { const W = L.walls.find(q => q.hp > 0 && Math.abs(q.x + 8 - f.x) < 34 && (q.x + 8 - f.x) * d > 0); if (W) { if (f.act === 'free' && w.t % 8 === 0) o.pa = 1; o.x = Math.abs(W.x + 8 - f.x) > 22 ? d : d * .3; return; } if (solid(L.px(f.x + d * 15, f.y - 40)) && solid(L.px(f.x + d * 15, f.y - 56)) && solid(L.px(f.x + d * 15, f.y - 72))) { o.blocked = true; } o.pj = o.jump = 1; return; }
     for (const q of L.obj) { const near = q.w ? d > 0 ? q.x - f.x : f.x - (q.x + q.w) : 0, inside = q.w && f.x > q.x - 6 && f.x < q.x + q.w + 6; if (Math.abs(q.y - f.y) > 60) continue;
-      if ((q.k === 'crush' || q.k === 'flame') && !inside && near > 0 && near < 30 && (q.warn || q.on || q.fall || q.hot)) { if ((a.wait = (a.wait || 0) + 1) < 260) { o.x = 0; return; } }
+      if ((q.k === 'crush' || q.k === 'flame' || q.k === 'spike') && !inside && near > 0 && near < 30 && (q.warn || q.on || q.fall || q.hot)) { if ((a.wait = (a.wait || 0) + 1) < 260) { o.x = 0; return; } }
+      if (q.k === 'port') { const z = q.p.findIndex(m => (m[0] - f.x) * d > -8 && (m[0] - f.x) * d < 34 && Math.abs(m[1] - f.y) < 20); if (z >= 0 && !f.pc && (q.p[1 - z][0] - q.p[z][0]) * d < 0) { o.pj = o.jump = 1; return; } continue; }
       if (q.k === 'saw' && Math.abs(q.px - f.x) < 58 && (q.px - f.x) * (q.dir - d * .7) < 0 && Math.abs(q.px - f.x) > 14) { o.pj = o.jump = 1; return; } if (q.k === 'cart' && q.on && (q.px - f.x) * q.dir < 0 && Math.abs(q.px - f.x) < 62) { o.pj = o.jump = 1; return; } if (q.k === 'pend' && Math.abs(q.px - f.x) < 34 && !f.ddl && w.rnd() < .3) { o.pd = 1; o.x = d; return; } }
     if (support(w, f.x + d * 13, f.y) == null) { // krawędź: czy jest gdzie wylądować?
       let ok = 0; for (let k = 34; k < (w.grav < .3 ? 150 : 100); k += 7) { const s = support(w, f.x + d * k, f.y - 44, 130, 26); if (s != null && support(w, f.x + d * (k + 7), f.y - 44, 130, 28) != null) { ok = k; break; } }
@@ -24,13 +25,18 @@ export function think(w, f) {
   if (f.dummy) { // manekin na rozgrzewce: stoi, zmienia gardę i co kilka sekund wolno uderza
     const o = { x: 0, y: [0, -1, 0, 1][Math.floor((w.t + f.id * 60) / 110) % 4], jump: 0, pj: 0, pa: 0, ps: 0, pd: 0, pu: 0 }, e = w.near(f, 60, 30); if (e) o.x = Math.sign(e.x - f.x) * .1; if (e && (w.t + f.id * 90) % 240 === 0) o.pa = 1; if (f.act === 'down' && f.t > 40) o.pj = 1; return o;
   }
-  const o = { x: 0, y: 0, jump: 0, pj: 0, pa: 0, ps: 0, pd: 0, pu: 0 }, a = f.ai, S = SK[Math.min(4, f.bot)], W = w.wp(f), R = W.reach + 13; if (f.act === 'down') { if (f.t > 15 + S.react) { o.pd = 1; const e = w.near(f, 90, 50); o.x = e && w.rnd() < .7 ? -sg(e.x - f.x) : f.face; } return o; }
+  const o = { x: 0, y: 0, jump: 0, pj: 0, pa: 0, ps: 0, pd: 0, pu: 0 }, a = f.ai, S = SK[Math.min(4, f.bot)], W = w.wp(f), far = !!W.shoot, R = far ? W.shoot.k === 'bomba' ? 110 : 190 : W.reach + 13 + (f.G.reach || 0); if (f.act === 'down') { if (f.t > 15 + S.react) { o.pd = 1; const e = w.near(f, 90, 50); o.x = e && w.rnd() < .7 ? -sg(e.x - f.x) : f.face; } return o; }
   if (f.act !== 'free' && !(f.act === 'att' && W.dual)) { o.y = a.gy || 0; o.jump = 1; if (f.act === 'att' && W.dual && w.rnd() < .12) o.pa = 1; if (f.act === 'spec') o.x = f.face * .6; return o; }
+  // supermoc: słabsze boty zwlekają, mocne używają jej w dobrej chwili
+  if (f.sup >= 100 && w.o.supers && f.ground) { const e = w.near(f, 170, 50); if (e && w.rnd() < .012 * f.bot || !e && ['skrzydla', 'szal'].includes(f.power) && w.rnd() < .002) { o.pp = 1; o.x = e ? sg(e.x - f.x) * .3 : 0; return o; } }
+  // bomba pod nogami: w nogi
+  const bm = w.shots.find(q => q.k === 'bomba' && Math.abs(q.x - f.x) < 58 && Math.abs(q.y - f.y) < 50 && q.t > S.react * (q.team === f.team ? .3 : 1.6)); if (bm && f.ground) { o.x = sg(f.x - bm.x) || 1; if (support(w, f.x + o.x * 14, f.y) == null) o.x = -o.x; if (Math.abs(bm.x - f.x) < 40 && !f.ddl && w.rnd() < .2) o.pd = 1; return o; }
+  const bz = w.bolts.find(q => q.t > 0 && Math.abs(q.x - f.x) < 20 && q.t < 50 - S.react); if (bz && f.ground) { o.x = sg(f.x - bz.x) || 1; if (support(w, f.x + o.x * 14, f.y) == null) o.x = -o.x; return o; }
   // stoi w pułapce, która zaraz zadziała: ucieka w bliższą stronę
-  if (f.ground) for (const q of w.L.obj) if ((q.k === 'crush' || q.k === 'flame') && (q.warn || q.on || q.fall) && Math.abs(q.y - f.y) < 40 && f.x > q.x - 12 && f.x < q.x + q.w + 12) { a.esc = a.esc || (f.x < q.x + q.w / 2 ? -1 : 1); o.x = a.esc; if (q.warn && f.x > q.x - 4 && f.x < q.x + q.w + 4 && !f.ddl && f.bot > 1) o.pd = 1; return o; } a.esc = 0;
+  if (f.ground) for (const q of w.L.obj) if ((q.k === 'crush' || q.k === 'flame' || q.k === 'spike') && (q.warn || q.on || q.fall) && Math.abs(q.y - f.y) < 40 && f.x > q.x - 12 && f.x < q.x + q.w + 12) { a.esc = a.esc || (f.x < q.x + q.w / 2 ? -1 : 1); o.x = a.esc; if (q.warn && f.x > q.x - 4 && f.x < q.x + q.w + 4 && !f.ddl && f.bot > 1) o.pd = 1; return o; } a.esc = 0;
   const want = w.rules.want ? w.rules.want(w, f) : null; let e = want && want.only ? w.byId.get(want.only) : w.near(f, 420, 170); const dx = e ? e.x - f.x : 0, ad = Math.abs(dx), dy = e ? e.y - f.y : 0, close = e && ad < 100 && Math.abs(dy) < 34 && f.ground;
   // nadlatujący rzut
-  const s = w.shots.find(q => q.team !== f.team && Math.abs(q.x - f.x) < 34 + S.react * 4 && (f.x - q.x) * q.vx > 0 && q.y < f.y + 4 && q.y > f.y - 46); if (s && f.ground) { if (a.shot !== s.id) { a.shot = s.id; a.sPlan = w.rnd() < S.read ? (w.rnd() < S.parry ? 3 : 1) : 0; } if (a.sPlan === 3 && Math.abs(s.x - f.x) < 48) { o.pd = 1; return o; } if (a.sPlan === 1) { o.y = s.band === 0 ? -1 : s.band === 2 ? 1 : 0; o.x = -sg(s.vx) * .3; return o; } }
+  const s = w.shots.find(q => q.team !== f.team && q.k !== 'bomba' && Math.abs(q.x - f.x) < 34 + S.react * 4 && (f.x - q.x) * q.vx > 0 && q.y < f.y + 4 && q.y > f.y - 46); if (s && f.ground) { if (a.shot !== s.id) { a.shot = s.id; a.sPlan = w.rnd() < S.read ? (w.rnd() < S.parry ? 3 : 1) : 0; } if (a.sPlan === 3 && Math.abs(s.x - f.x) < 48) { o.pd = 1; return o; } if (a.sPlan === 1) { o.y = s.band === 0 ? -1 : s.band === 2 ? 1 : 0; o.x = -sg(s.vx) * .3; return o; } }
   if (close && !(want && want.run && dx * (want.x - f.x) < 0 && ad > 26)) {
     const face = sg(dx) || 1; a.think = (a.think || 0) - 1; a.wait = 0;
     if (e.act === 'att' && e.t < e.A.s + e.A.a && ad < e.A.reach + 40) { if (a.saw !== e.st.alive - e.t) { a.saw = e.st.alive - e.t; a.def = w.rnd() < S.parry ? 2 : w.rnd() < S.read ? 1 : 0; } if (e.t >= Math.min(S.react, e.A.s - 1) || S.react <= e.A.s) { if (a.def === 2 && e.t >= e.A.s - 6) { o.pd = 1; a.gy = 0; return o; } if (a.def === 1) { a.gy = [-1, 0, 1][e.A.band]; a.hold = 14; } } }
@@ -38,11 +44,14 @@ export function think(w, f) {
     if (a.hold > 0) { a.hold--; o.y = a.gy; o.x = 0; return o; }
     if ((e.act === 'down' || e.act === 'stun') && e.inv <= 0) { if (S.slow && e.act === 'down' && e.t < S.slow) return o; if (ad > R - 6) o.x = face; else if (W.dead && ad < W.dead) o.x = -face; else { o.x = face * .3; o.y = e.act === 'down' ? 1 : 0; o.pa = 1; } return o; }
     if (a.think <= 0) { a.think = S.every * (.6 + w.rnd() * .8); const r = w.rnd(), leadRun = want && want.run; a.plan = !f.w ? (r < .55 ? 'hit' : r < .75 ? 'over' : 'near') : leadRun && r < .3 ? 'over' : r < S.agg ? 'hit' : r < S.agg + .1 ? 'spec' : r < S.agg + .15 ? 'throw' : r < S.agg + .2 ? 'roll' : 'feint'; const g = e.act === 'free' && e.w ? e.gEff : -1, know = w.rnd() < S.read + .2, c = [0, 1, 2].filter(b => !know || b !== g && !(b === 0 && e.guard === 2)); a.band = c[Math.floor(w.rnd() * c.length)] ?? 1; a.gy = [-1, 0, 1][Math.floor(w.rnd() * 3)]; a.lag = Math.round(S.react * w.rnd()) + (S.slow || 0); }
+    if (far) { // łuk, kusza i bomby: trzymaj dystans, strzelaj, a z bliska kop
+      o.y = a.gy; const back = ad < 64 && support(w, f.x - face * 20, f.y) != null; if (ad < 24) { o.pa = 1; o.y = 0; return o; } if (f.load > 0 || back && w.rnd() < .6) { o.x = -face; if (ad < 44 && !f.ddl && w.rnd() < .05 * f.bot) o.pd = 1; return o; }
+      if (W.shoot.k === 'bomba' && (ad < 66 || ad > 140)) { o.x = ad < 66 ? -face : face * .6; return o; } o.x = face * .1; if (f.face === face && a.lag-- <= 0) { o.y = [-1, 0, 1][a.band]; o.pa = 1; a.think = 0; } return o; }
     if (W.dead && ad < W.dead + 8) { o.x = -face; if (w.rnd() < .08) o.pd = 1; return o; }
     o.y = a.gy; const by = [-1, 0, 1][a.band];
     switch (a.plan) {
       case 'hit': if (ad > R - 3) { o.x = face * (ad > 70 ? 1 : .6); } else if (a.lag-- <= 0) { o.y = by; o.pa = 1; a.think = Math.min(a.think, 6); a.plan = 'near'; } break;
-      case 'spec': if (f.cd <= 0 && ad < (f.w === 'laska' ? 90 : f.w === 'rekaw' || f.w === 'chochla' || f.w === 'wykalaczki' || f.w === 'precel' ? 130 : R + 22)) { o.ps = 1; a.plan = 'hit'; } else a.plan = 'hit'; break;
+      case 'spec': if (f.cd <= 0 && ad < (f.w === 'laska' || f.w === 'bicz' || f.w === 'wachlarz' ? 90 : f.w === 'hak' || f.w === 'topor' || f.w === 'wlocznia' ? 130 : f.w === 'rekaw' || f.w === 'chochla' || f.w === 'wykalaczki' || f.w === 'precel' ? 130 : R + 22)) { o.ps = 1; a.plan = 'hit'; } else a.plan = 'hit'; break;
       case 'throw': if (f.w && f.w !== 'zloty' && ad > 46) { o.y = by; o.pu = 1; } a.plan = 'near'; break;
       case 'roll': if (!f.ddl) { o.x = face; o.pd = 1; } a.plan = 'hit'; break;
       case 'over': o.x = face; if (ad < 46) { o.pj = o.jump = 1; a.plan = 'hit'; } break;
@@ -51,11 +60,13 @@ export function think(w, f) {
     }
     if (o.x && support(w, f.x + sg(o.x) * 12, f.y) == null) o.x = 0; for (const q of w.L.obj) if ((q.k === 'crush' || q.k === 'flame') && Math.abs(q.y - f.y) < 40 && o.x) { const n = f.x + sg(o.x) * 16; if (n > q.x - 8 && n < q.x + q.w + 8 && (q.warn || q.on)) { o.x = 0; o.pd = 0; } } return o;
   }
+  // strzelcy widzą cel z daleka
+  if (far && e && f.ground && !f.load && ad > 60 && ad < R + 40 && Math.abs(dy) < 14 && dx * f.face > 0 && !(want && want.run) && w.rnd() < .03 + .02 * f.bot) { o.pa = 1; o.y = [-1, 0, 1][Math.floor(w.rnd() * 3)]; return o; }
   // w powietrzu nad kimś: kopniak z góry
   if (e && !f.ground && f.vy > 0 && dy > 14 && dy < 60 && ad < 26 && w.rnd() < S.agg * .2) { o.y = 1; o.pa = 1; o.x = sg(dx); return o; }
   const tx = want ? want.x : e ? e.x : w.L.w / 2, ty = want ? want.y : e ? e.y : null, gap = tx - f.x; if (Math.abs(gap) > 12) nav(w, f, sg(gap), o); if (o.blocked) { a.flip = 40; }
   if (a.flip > 0) { a.flip--; o.x = -sg(gap); }
   if (f.ground && ty != null && ty < f.y - 40 && Math.abs(gap) < 90 && w.rnd() < .06) { o.pj = 1; o.jump = 1; } if (f.ground && ty != null && ty > f.y + 30 && Math.abs(gap) < 60) { if (w.rnd() < .1) { o.y = 1; o.pj = 1; } }
-  if (f.w && f.w !== 'zloty' && e && f.ground && ad > 90 && ad < 210 && Math.abs(dy) < 14 && dx * f.face > 0 && w.rnd() < .004 * f.bot) { o.pu = 1; o.y = [-1, 0, 1][Math.floor(w.rnd() * 3)]; }
+  if (f.w && !far && f.w !== 'zloty' && e && f.ground && ad > 90 && ad < 210 && Math.abs(dy) < 14 && dx * f.face > 0 && w.rnd() < .004 * f.bot) { o.pu = 1; o.y = [-1, 0, 1][Math.floor(w.rnd() * 3)]; }
   if (f.stuck === undefined) f.stuck = 0; if (Math.abs(f.x - (a.px || 0)) < .4 && o.x) { if (++f.stuck > 30) { o.pj = o.jump = 1; f.stuck = 0; } } else f.stuck = 0; a.px = f.x; return o;
 }

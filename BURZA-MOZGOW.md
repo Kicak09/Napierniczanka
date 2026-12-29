@@ -17,7 +17,7 @@ Dziesięciu krytyków to **role odegrane przez AI**, nie prawdziwi ludzie. Każd
 | **Recenzent** | Po dwóch godzinach każda mapa jest taka sama. | Wyprawa z ulepszeniem po każdym etapie. Plamy dżemu i okruchy zostają do końca meczu. |
 | **Gospodarz imprezy** | Dwie osoby grają, dziesięć patrzy. | Sztafeta: po śmierci wchodzi następny z drużyny. Król blatu, darmowe typowanie zwycięzcy, piec zwężający arenę. |
 | **Projektant map** | Mapy to płaskie korytarze z inną tapetą. | Każda mapa ma własną zasadę: miód spowalnia gardę, herbatniki toną, tunel zabrania skakać. Zagrożenia są zapowiadane. |
-| **Specjalista od balansu** | Sklep psuje uczciwą walkę. | Tabela broni z zaletą i słabością, stroje coś za coś, ceny i wypłaty, dwie bronie dziennie na próbę. |
+| **Specjalista od balansu** | Sklep psuje uczciwą walkę. | Tabela broni z zaletą i słabością, klasy i zbroje coś za coś, ceny i wypłaty, dwie bronie dziennie na próbę. |
 | **Osoba, która nie gra** | „Ginę, zanim znajdę siebie na ekranie”. | Podpowiedź po śmierci na telewizorze i telefonie, imię nad głową, polewa ratunkowa po 3 porażkach, rozgrzewka, gałka pod kciukiem. |
 | **Fan absurdu** | Ta sama śmierć po raz setny nie śmieszy. | Różne śmierci zależnie od broni i miejsca, tytuły po meczu, komentarze Babci. |
 | **Streamer** | Widz nie wie, kto wygrywa. | Pasek liny u góry, trybuna z głosowaniem, powtórka „Kruszonka”, Dopiek (tort przysuwa się, gdy runda się dłuży). |
@@ -26,8 +26,8 @@ Dziesięciu krytyków to **role odegrane przez AI**, nie prawdziwi ludzie. Każd
 
 ## Gdzie krytycy się nie zgadzali
 
-- **Zbroje.** Sceptyk chciał je wyrzucić, specjalista od balansu zostawić. Zostały, bo były w Twoim zamówieniu, ale każda ma wadę i żadna nie chroni przed zwykłym ciosem w ręku.
-- **Moce broni.** Sceptyk chciał je wyłączyć na start. Zostały, bo bez nich czternaście broni różniłoby się głównie wyglądem.
+- **Zbroje.** Sceptyk chciał je wyrzucić, specjalista od balansu zostawić. Zostały, bo były w Twoim zamówieniu, ale każda ma wadę. Po rozbudowie kilka z nich zatrzymuje cios, najwyżej jeden na życie.
+- **Moce broni.** Sceptyk chciał je wyłączyć na start. Zostały, bo bez nich bronie różniłyby się głównie wyglądem.
 - **Wpływ widowni.** Streamer i gospodarz chcieli psot, sceptyk ich zakazywał. Psoty są zawsze zapowiedziane i same nie zabijają, a gospodarz może je wyłączyć.
 - **Polewa ratunkowa.** Prosiła o nią osoba niegrająca, a recenzent i gospodarz nie chcieli niczego, co przeżywa cios. Domyślnie jest włączona, a wyłącza ją jedno pole w ustawieniach.
 
@@ -43,12 +43,15 @@ Dziesięciu krytyków to **role odegrane przez AI**, nie prawdziwi ludzie. Każd
 | Obstawianie za własne okruszki | Można by przegrać uzbierane bronie. Typowanie jest darmowe. |
 | Mewa, kot i rączka porywające pierniki | Śmierć znienacka, przed którą ostrzegało trzech krytyków. |
 
-## Zmiana po pierwszej wersji
+## Co zmieniło się później na Twoją prośbę
 
-Pierwsze postacie miały lukier, miny, guziki i cieniowanie. Były za bardzo skomplikowane i źle wyglądały. Teraz to płaskie sylwetki w jednym kolorze, a miny i lukry zniknęły ze sklepu. Kto je kupił, dostaje z powrotem okruszki. Najbliżej był tu sceptyk: ostrzegał, że ozdoby zasłaniają wysokość broni.
+- **Postacie.** Pierwsze miały lukier, miny, guziki i cieniowanie i źle wyglądały. Teraz to smukłe, płaskie sylwetki w jednym kolorze, z dużych pikseli i bez twarzy. Miny i lukry zniknęły ze sklepu, a kto je kupił, dostaje z powrotem okruszki. Najbliżej był tu sceptyk: ostrzegał, że ozdoby zasłaniają wysokość broni.
+- **Tła.** Każda mapa ma teraz kilka przygaszonych barw zamiast wielu odcieni, więc postacie są najjaśniejsze na ekranie. Zniknęła też większość napisów w trakcie walki.
+- **Więcej treści.** Doszły klasy, supermoce, 16 broni, 12 zbroi i 8 map. Sceptyk ostrzegał przed bałaganem, dlatego supermoce są na starcie wyłączone, a opcja **Klasycznie** zostawia samą szpadę.
+- **Telefon poziomo.** Kontroler, sklep i ustawienia są ułożone w poziomie.
 
 ## Pomysły na później
 
 - Kara za ciągłe uciekanie w trybach na arenie
 - Album najdziwniejszych śmierci do uzbierania
-- Mocniejsze oznaczenie własnego piernika, na przykład kształtem obok koloru
+- Mocniejsze oznaczenie własnej postaci, na przykład kształtem obok koloru

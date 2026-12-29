@@ -26,12 +26,15 @@ export const SPICES = {
   wanilia: { name: 'Wanilia', desc: 'Drugi skok w powietrzu.' }, galka: { name: 'Gałka muszkatołowa', desc: 'Wielkie głowy, łatwiej trafić górą.' }, maslo: { name: 'Masło', desc: 'Cała podłoga jest śliska.' }, maka: { name: 'Mąka', desc: 'Gęsta mgła. Widać tylko z bliska.' },
 };
 export const SPICE_IDS = Object.keys(SPICES);
-export const DEFAULTS = { plan: 'mecz', mode: 'lina', map: 'losowa', active: 0, teams: 0, rounds: 2, lives: 3, time: 150, bots: 0, botLevel: 2, spices: [], open: false, mercy: true, crowd: true, runda: 6 };
+export const DEFAULTS = { plan: 'mecz', mode: 'lina', map: 'losowa', active: 0, teams: 0, rounds: 2, lives: 3, time: 150, bots: 0, botLevel: 2, spices: [], open: false, mercy: true, crowd: true, runda: 6, len: 4, moce: false, klasyk: false };
 // Ulepszenia na wyprawie. Dotyczą całej drużyny graczy.
 export const PERKS = {
   zakwas: { name: 'Zakwas', desc: 'Wracacie po śmierci o połowę szybciej.' }, nogi: { name: 'Szybkie nóżki', desc: 'Biegacie o 12% szybciej.' }, polewa: { name: 'Podwójna polewa', desc: 'Co życie jeden cios Was nie zabija.' },
   sprezyna: { name: 'Sprężysty spód', desc: 'Drugi skok w powietrzu.' }, palnik: { name: 'Gorąca krew', desc: 'Moc broni odnawia się dwa razy szybciej.' }, dluga: { name: 'Długa ręka', desc: 'Zasięg większy o 5 pikseli.' }, przytulnie: { name: 'Pewna garda', desc: 'Okno parady dłuższe o połowę.' }, najemnik: { name: 'Najemnik', desc: 'Dołącza do Was pomocnik.' },
   zapas: { name: 'Zapas w kieszeni', desc: 'Raz na życie wyciągacie nową broń po stracie.', G: { spare: 1 } }, skorka: { name: 'Twarda skórka', desc: 'Kopniaki i wślizgi Was nie przewracają.', G: { firm: 1 } }, podeszwy: { name: 'Miętowe podeszwy', desc: 'Nie ślizgacie się i nie kleicie.', G: { grip: 1 } },
+  czapka: { name: 'Garnek na głowie', desc: 'Raz na życie zatrzymuje cios od góry.', G: { noHigh: 1 } }, skarpety: { name: 'Blaszane skarpety', desc: 'Raz na życie zatrzymują cios od dołu.', G: { noLow: 1 } }, palce: { name: 'Klejące palce', desc: 'Z gołymi rękami łapiecie lecącą broń.', G: { catcher: 1 } },
+  magnesik: { name: 'Magnes z lodówki', desc: 'Leżąca broń sama wraca do ręki.', G: { magnet: 1 } }, zagiel: { name: 'Obrus', desc: 'Przytrzymany SKOK to szybowanie.', G: { glide: 1 } }, kontra: { name: 'Riposta', desc: 'Po paradzie cios jest błyskawiczny.', G: { riposte: 1 } }, apetyt: { name: 'Apetyt', desc: 'Co drugie zabójstwo z rzędu daje tarczę.', G: { feed: 1 } },
+  furia: { name: 'Imbir w żyłach', desc: 'Po zabójstwie 5 sekund szału.', G: { fury: 1 } }, zryw: { name: 'Zryw', desc: 'UNIK w powietrzu to szybki lot w bok.', G: { dash: 1 } }, iglice: { name: 'Karmelowe kolce', desc: 'Kto Was kopnie, sam dostaje.', G: { thorns: 1 } },
   pokrywka: { name: 'Pokrywka', desc: 'Raz na życie zatrzymuje rzuconą broń.', G: { noThrow: 1 } }, tluszcz: { name: 'Natłuszczona blacha', desc: 'Dłuższy i szybszy przewrót.', G: { roll: 1.25 } },
 };
 export const PERK_IDS = Object.keys(PERKS);

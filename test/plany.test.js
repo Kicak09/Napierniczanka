@@ -11,11 +11,11 @@ test('turniej: tryby się nie powtarzają pod rząd, trudność rośnie, finał 
 test('drabinka: od 2 do 16 graczy zawsze wyłania jednego mistrza', () => {
   for (let n = 2; n <= 16; n++) { const ids = Array.from({ length: n }, (_, i) => i + 1), d = new Drabinka(ids, rng(n * 31)); let m = 0; while (!d.done) { const c = d.current(); assert.ok(c && c.a && c.b && c.a !== c.b, 'para ' + n); assert.ok(MAPS[d.map()]); assert.ok(d.name(c.r)); d.report(m % 2 ? c.a : c.b); assert.ok(++m < 20); } assert.equal(m, n - 1); assert.ok(ids.includes(d.champion)); }
 });
-test('wyprawa: 16 wygranych to koniec, 3 porażki to koniec, ulepszenia się nie powtarzają', () => {
-  const w = new Wyprawa(0, rng(5)); for (let i = 0; i < 16; i++) { assert.ok(w.now); w.report(true); if (i < 15) { assert.ok(new Set(w.offer).size === w.offer.length && w.offer.length >= (i < 13 ? 2 : 1)); assert.ok(!w.choose('nie ma')); assert.ok(w.choose(w.offer.find(p => p !== 'serce') || 'serce')); } } assert.ok(w.done && w.won); assert.equal(new Set(w.perks).size, w.perks.length);
+test('wyprawa: 24 wygrane to koniec, 3 porażki to koniec, ulepszenia się nie powtarzają', () => {
+  const w = new Wyprawa(0, rng(5)); for (let i = 0; i < 24; i++) { assert.ok(w.now); w.report(true); if (i < 23) { assert.ok(new Set(w.offer).size === w.offer.length && w.offer.length >= 2); assert.ok(!w.choose('nie ma')); assert.ok(w.choose(w.offer.find(p => p !== 'serce') || 'serce')); } } assert.ok(w.done && w.won); assert.equal(new Set(w.perks).size, w.perks.length);
   const p = new Wyprawa(0, rng(9)); p.report(false); p.report(false); assert.ok(!p.done); p.report(false); assert.ok(p.done && !p.won); const c = new Wyprawa(8, rng(3)); assert.equal(c.stage, 8); assert.equal(c.perks.length, 4); assert.equal(c.checkpoint, 8);
 });
 test('każde ulepszenie z wyprawy naprawdę coś zmienia', async () => {
-  const { World } = await import('./helpers.js'), { PERKS, PERK_IDS } = await import('../public/js/data/modes.js'); assert.ok(PERK_IDS.length >= 13);
+  const { World } = await import('./helpers.js'), { PERKS, PERK_IDS } = await import('../public/js/data/modes.js'); assert.ok(PERK_IDS.length >= 23);
   const w = new World({ map: 'rynek', mode: 'lina', players: [{ id: 1, name: 'A', weapon: 'rozen', team: 0, perks: PERK_IDS }, { id: 2, name: 'B', weapon: 'rozen', team: 1 }] }), [a, b] = w.fighters; for (const k of PERK_IDS) if (PERKS[k].G) for (const [q, v] of Object.entries(PERKS[k].G)) { assert.equal(a.G[q], v, k); assert.notEqual(b.G[q], v, k); } assert.ok(a.glaze > b.glaze);
 });
