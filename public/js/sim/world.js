@@ -1,6 +1,7 @@
 // Silnik walki. Stały krok 1/60 s, bez przeglądarki: działa tak samo w testach.
 import { Level, T, H, solid, PLAT, ICE, HONEY, CR, CL, LIQ } from './level.js';
 import { WEAPONS, WEAPON_IDS, FIST, GEAR } from '../data/weapons.js';
+import { PERKS } from '../data/modes.js';
 import { SPECS } from './specs.js';
 import { RULES } from './modes.js';
 import { think } from './bots.js';
@@ -21,7 +22,7 @@ export class World {
   pick(a) { return a[Math.floor(this.rnd() * a.length)]; }
   ev(k, d) { this.events.push({ k, ...d }); }
   add(p, i = this.fighters.length) {
-    const g = GEAR[p.gear] || GEAR.brak, f = {
+    const g = Object.assign({}, GEAR[p.gear] || GEAR.brak, ...(p.perks || []).map(k => (PERKS[k] || {}).G)), f = {
       id: p.id, name: p.name, bot: p.bot || 0, team: p.team ?? 100 + p.id, own: WEAPONS[p.weapon] ? p.weapon : 'rozen', gear: p.gear || 'brak', G: g, kind: p.kind || '', dummy: p.dummy, scale: p.scale || 1, hp: p.hp || 0, perks: p.perks ? new Set(p.perks) : new Set(),
       x: 0, y: 0, vx: 0, vy: 0, face: 1, ground: false, act: 'bench', t: 0, guard: 1, gEff: 1, gT: 9, w: null, cd: 0, ddl: 0, buf: { j: 0, a: 0, s: 0, d: 0, u: 0 }, by: 0, hold: 0, run: false, coyote: 0, inv: 0, hs: 0, goo: 0, heat: 0, stunT: 0, wait: 0, glaze: 0, noKill: 0, step: 0, air: 0, picks: 5, unarmed: 0, lives: this.o.lives, score: 0, streak: 0, ai: {}, last: null,
       st: { kills: 0, deaths: 0, parries: 0, throwKills: 0, streak: 0, trips: 0, drown: 0, falls: 0, burn: 0, crushed: 0, disarmed: 0, style: 0, alive: 0 }, out: false, idx: i };

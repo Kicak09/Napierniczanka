@@ -69,7 +69,7 @@ for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEven
 
 // ——— Obrazki ———
 const btn = (s, f, c) => { const b = el('button', c, s); b.onclick = f; return b; };
-if (me.photo) loadPhoto(); function loadPhoto() { px = null; if (!me.photo) return; const i = new Image(); i.onload = () => { px = photoPixels(i); mug(); }; i.src = me.photo; }
+if (me.photo) loadPhoto(); function loadPhoto() { px = null; if (!me.photo) return; const i = new Image(); i.onload = () => { px = photoPixels(i); mug(); if (tab === 'wyglad' && !crop) page(); }; i.src = me.photo; }
 const looks = (over = {}) => ({ ...eff(), photo: null, px, ...over });
 function wIcon(cv, id, dim) { const b = new Buf(56, 38); b.next(); const long = id === 'lopata', k = long ? .8 : .6; drawWeapon(b, id, long ? 10 : 15, long ? 28 : 27, -k * .8); b.outline(INK); b.flush(); cv.width = 56; cv.height = 38; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(b.cv, 0, 0); if (dim) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = dim; g.fillRect(0, 0, 56, 38); } }
 function headIcon(cv, over) { cv.width = 58; cv.height = 38; const { cv: src } = sprite(looks(over), idle({ w: null }), 0), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, OX - 27, OY - 53, 58, 38, 0, 0, 58, 38); }

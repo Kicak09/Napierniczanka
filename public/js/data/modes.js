@@ -31,5 +31,7 @@ export const DEFAULTS = { plan: 'mecz', mode: 'lina', map: 'losowa', active: 0, 
 export const PERKS = {
   zakwas: { name: 'Zakwas', desc: 'Wracacie po śmierci o połowę szybciej.' }, nogi: { name: 'Szybkie nóżki', desc: 'Biegacie o 12% szybciej.' }, polewa: { name: 'Podwójna polewa', desc: 'Co życie jeden cios Was nie zabija.' },
   sprezyna: { name: 'Sprężysty spód', desc: 'Drugi skok w powietrzu.' }, palnik: { name: 'Gorąca krew', desc: 'Moc broni odnawia się dwa razy szybciej.' }, dluga: { name: 'Długa ręka', desc: 'Zasięg większy o 5 pikseli.' }, przytulnie: { name: 'Pewna garda', desc: 'Okno parady dłuższe o połowę.' }, najemnik: { name: 'Najemnik', desc: 'Dołącza do Was pomocnik.' },
+  zapas: { name: 'Zapas w kieszeni', desc: 'Raz na życie wyciągacie nową broń po stracie.', G: { spare: 1 } }, skorka: { name: 'Twarda skórka', desc: 'Kopniaki i wślizgi Was nie przewracają.', G: { firm: 1 } }, podeszwy: { name: 'Miętowe podeszwy', desc: 'Nie ślizgacie się i nie kleicie.', G: { grip: 1 } },
+  pokrywka: { name: 'Pokrywka', desc: 'Raz na życie zatrzymuje rzuconą broń.', G: { noThrow: 1 } }, tluszcz: { name: 'Natłuszczona blacha', desc: 'Dłuższy i szybszy przewrót.', G: { roll: 1.25 } },
 };
 export const PERK_IDS = Object.keys(PERKS);
