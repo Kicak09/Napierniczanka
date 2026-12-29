@@ -1,7 +1,8 @@
 // Boty. Grają tymi samymi przyciskami co ludzie i nie widzą niczego przed człowiekiem: mają czas reakcji i mylą się.
 import { T, H, solid, LIQ, PLAT } from './level.js';
 import { WEAPONS } from '../data/weapons.js';
-const SK = [null, { every: 30, react: 21, read: .22, parry: .06, agg: .5 }, { every: 19, react: 14, read: .48, parry: .2, agg: .62 }, { every: 11, react: 9, read: .76, parry: .42, agg: .72 }, { every: 8, react: 7, read: .86, parry: .55, agg: .8 }];
+// slow: tyle klatek najsłabszy bot się waha, zanim uderzy albo dobije leżącego
+const SK = [null, { every: 46, react: 24, read: .2, parry: .05, agg: .42, slow: 42 }, { every: 19, react: 14, read: .48, parry: .2, agg: .62 }, { every: 11, react: 9, read: .76, parry: .42, agg: .72 }, { every: 8, react: 7, read: .86, parry: .55, agg: .8 }];
 const sg = v => v > 0 ? 1 : v < 0 ? -1 : 0;
 // Czy pod punktem jest na czym stanąć (nie głębiej niż max px)?
 function support(w, x, y, max = 100, ahead = 0) { const L = w.L; if (x < 4 || x > L.w - 4) return y; for (const p of L.plats) { if (p.gone) continue; let px = p.x, py = p.y; if (p.k === 'mv') { const a = ((w.t + ahead) / p.per + p.ph) * Math.PI * 2, q = .5 - Math.cos(a) * .5; px = p.x0 + p.dx * q; py = p.y0 + p.dy * q; } if (x > px + 3 && x < px + p.w - 3 && py > y - 6 && py < y + max) return py; } for (let r = Math.floor((y + 2) / T); r <= Math.min(H - 1, Math.floor((y + max) / T)); r++) { const t = L.px(x, r * T + 1); if (t === LIQ) return null; if (solid(t) || t === PLAT) return r * T; } return null; }
@@ -35,8 +36,8 @@ export function think(w, f) {
     if (e.act === 'att' && e.t < e.A.s + e.A.a && ad < e.A.reach + 40) { if (a.saw !== e.st.alive - e.t) { a.saw = e.st.alive - e.t; a.def = w.rnd() < S.parry ? 2 : w.rnd() < S.read ? 1 : 0; } if (e.t >= Math.min(S.react, e.A.s - 1) || S.react <= e.A.s) { if (a.def === 2 && e.t >= e.A.s - 6) { o.pd = 1; a.gy = 0; return o; } if (a.def === 1) { a.gy = [-1, 0, 1][e.A.band]; a.hold = 14; } } }
     if (e.act === 'spec' && !f.ddl && e.t > S.react && w.rnd() < S.parry * .25) { o.pd = 1; if (w.rnd() < .5) o.x = -face; return o; }
     if (a.hold > 0) { a.hold--; o.y = a.gy; o.x = 0; return o; }
-    if ((e.act === 'down' || e.act === 'stun') && e.inv <= 0) { if (ad > R - 6) o.x = face; else if (W.dead && ad < W.dead) o.x = -face; else { o.x = face * .3; o.y = e.act === 'down' ? 1 : 0; o.pa = 1; } return o; }
-    if (a.think <= 0) { a.think = S.every * (.6 + w.rnd() * .8); const r = w.rnd(), leadRun = want && want.run; a.plan = !f.w ? (r < .55 ? 'hit' : r < .75 ? 'over' : 'near') : leadRun && r < .3 ? 'over' : r < S.agg ? 'hit' : r < S.agg + .1 ? 'spec' : r < S.agg + .15 ? 'throw' : r < S.agg + .2 ? 'roll' : 'feint'; const g = e.act === 'free' && e.w ? e.gEff : -1, know = w.rnd() < S.read + .2, c = [0, 1, 2].filter(b => !know || b !== g && !(b === 0 && e.guard === 2)); a.band = c[Math.floor(w.rnd() * c.length)] ?? 1; a.gy = [-1, 0, 1][Math.floor(w.rnd() * 3)]; a.lag = Math.round(S.react * w.rnd()); }
+    if ((e.act === 'down' || e.act === 'stun') && e.inv <= 0) { if (S.slow && e.act === 'down' && e.t < S.slow) return o; if (ad > R - 6) o.x = face; else if (W.dead && ad < W.dead) o.x = -face; else { o.x = face * .3; o.y = e.act === 'down' ? 1 : 0; o.pa = 1; } return o; }
+    if (a.think <= 0) { a.think = S.every * (.6 + w.rnd() * .8); const r = w.rnd(), leadRun = want && want.run; a.plan = !f.w ? (r < .55 ? 'hit' : r < .75 ? 'over' : 'near') : leadRun && r < .3 ? 'over' : r < S.agg ? 'hit' : r < S.agg + .1 ? 'spec' : r < S.agg + .15 ? 'throw' : r < S.agg + .2 ? 'roll' : 'feint'; const g = e.act === 'free' && e.w ? e.gEff : -1, know = w.rnd() < S.read + .2, c = [0, 1, 2].filter(b => !know || b !== g && !(b === 0 && e.guard === 2)); a.band = c[Math.floor(w.rnd() * c.length)] ?? 1; a.gy = [-1, 0, 1][Math.floor(w.rnd() * 3)]; a.lag = Math.round(S.react * w.rnd()) + (S.slow || 0); }
     if (W.dead && ad < W.dead + 8) { o.x = -face; if (w.rnd() < .08) o.pd = 1; return o; }
     o.y = a.gy; const by = [-1, 0, 1][a.band];
     switch (a.plan) {
