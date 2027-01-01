@@ -49,6 +49,8 @@ Dziesięciu krytyków to **role odegrane przez AI**, nie prawdziwi ludzie. Każd
 - **Tła.** Każda mapa ma teraz kilka przygaszonych barw zamiast wielu odcieni, więc postacie są najjaśniejsze na ekranie. Zniknęła też większość napisów w trakcie walki.
 - **Więcej treści.** Doszły klasy, supermoce, 16 broni, 12 zbroi i 8 map. Sceptyk ostrzegał przed bałaganem, dlatego supermoce są na starcie wyłączone, a opcja **Klasycznie** zostawia samą szpadę.
 - **Telefon poziomo.** Kontroler, sklep i ustawienia są ułożone w poziomie.
+- **Boty tylko na życzenie.** Gra dorzucała je sama, gdy brakowało ludzi, i oddawała im postać po zerwaniu połączenia. Teraz mówi, ilu osób brakuje, i czeka.
+- **Balans od nowa.** Pierwszy test porównywał bronie w rękach botów, a te nie wykorzystują zasięgu. Dlatego przeoczył, że włócznia, kusza i łuk są za mocne. Nowy test sprawdza każdą parę broni w trzech stylach gry.
 
 ## Pomysły na później
 

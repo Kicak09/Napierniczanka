@@ -7,10 +7,10 @@ export const POWERS = {
   niewidka: { name: 'Niewidzialność', desc: 'Znikasz na 4 sekundy.', dur: 240 },
   fala: { name: 'Fala', desc: 'Przewraca wszystkich dookoła i odbija lecącą broń.' },
   skrzydla: { name: 'Skrzydła', desc: 'Przez 4 sekundy skaczesz w powietrzu bez końca.', dur: 240 },
-  piorun: { name: 'Piorun', desc: 'Uderza tam, gdzie stał przeciwnik. Widać, gdzie spadnie.' },
+  piorun: { name: 'Piorun', desc: 'Celuje w najbliższego przeciwnika i po chwili uderza. Znak na ziemi pokazuje gdzie.' },
   magnes: { name: 'Magnes', desc: 'Wyrywa broń wszystkim w pobliżu.' },
-  szal: { name: 'Szał', desc: 'Przez 4 sekundy bijesz i biegasz szybciej.', dur: 240 },
-  mroz: { name: 'Mróz', desc: 'Zamraża przeciwników przed Tobą na niecałą sekundę.' },
-  wzrost: { name: 'Wzrost', desc: 'Przez 5 sekund jesteś ogromny i przełamujesz gardę.', dur: 300 },
+  szal: { name: 'Szał', desc: 'Przez 5 sekund bijesz i biegasz szybciej.', dur: 300 },
+  mroz: { name: 'Mróz', desc: 'Zamraża przeciwników tuż przed Tobą na pół sekundy.' },
+  wzrost: { name: 'Wzrost', desc: 'Przez 5 sekund jesteś ogromny, przełamujesz gardę i wytrzymujesz jeden cios.', dur: 300 },
 };
 export const POWER_IDS = Object.keys(POWERS);

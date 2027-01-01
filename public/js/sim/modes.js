@@ -22,7 +22,7 @@ export const RULES = {
   lina: {
     line: true,
     init(w) {
-      w.wins = [0, 0]; w.lead = null; w.mom = 0; w.queue = [[], []]; w.pause = 0; const size = [0, 1].map(t => w.fighters.filter(f => f.team === t).length), auto = Math.max(...size) <= 2 ? 9 : 2; w.act = w.o.active || auto; w.dir = t => t === 0 ? 1 : -1; w.burn = (w.o.burn || 150) * 60; w.roundT = 0; this.kick(w);
+      w.wins = [0, 0]; w.lead = null; w.mom = 0; w.queue = [[], []]; w.pause = 0; const size = [0, 1].map(t => w.fighters.filter(f => f.team === t).length), auto = size[0] !== size[1] && Math.min(...size) > 0 ? Math.min(2, ...size) : Math.max(...size) <= 2 ? 9 : 2; w.act = w.o.active || auto; w.dir = t => t === 0 ? 1 : -1; w.burn = (w.o.burn || 150) * 60; w.roundT = 0; this.kick(w);
     },
     kick(w) { // początek starcia na środku
       const mid = w.L.w / 2; w.cam = mid; w.lead = null; w.mom = 0; w.pause = 0; w.roundT = 0; w.shots.length = w.items.length = w.puddles.length = 0; w.L.fixWalls(); this.goals(w, 0);

@@ -38,7 +38,9 @@ export function think(w, f) {
   // nadlatujący rzut
   const s = w.shots.find(q => q.team !== f.team && q.k !== 'bomba' && Math.abs(q.x - f.x) < 34 + S.react * 4 && (f.x - q.x) * q.vx > 0 && q.y < f.y + 4 && q.y > f.y - 46); if (s && f.ground) { if (a.shot !== s.id) { a.shot = s.id; a.sPlan = w.rnd() < S.read ? (w.rnd() < S.parry ? 3 : 1) : 0; } if (a.sPlan === 3 && Math.abs(s.x - f.x) < 48) { o.pd = 1; return o; } if (a.sPlan === 1) { o.y = s.band === 0 ? -1 : s.band === 2 ? 1 : 0; o.x = -sg(s.vx) * .3; return o; } }
   if (close && !(want && want.run && dx * (want.x - f.x) < 0 && ad > 26)) {
-    const face = sg(dx) || 1; a.think = (a.think || 0) - 1; a.wait = 0;
+    const face = sg(dx) || 1; a.think = (a.think || 0) - 1;
+    // stoi naprzeciw wroga i od dawna nic się nie dzieje (stopień, dziura, pułapka): idzie normalną drogą, ze skokiem
+    if (a.k0 !== w.fighters.length + e.st.deaths + f.st.deaths || Math.abs(f.x - (a.sx ?? 1e9)) > 26) { a.k0 = w.fighters.length + e.st.deaths + f.st.deaths; a.sx = f.x; a.still = 0; } if (++a.still > 200) { if (a.still > 290) { a.still = 0; a.sx = f.x; } nav(w, f, face, o); if (!far || ad > 60) return o; o.x = o.jump = o.pj = 0; } else a.wait = 0;
     if (e.act === 'att' && e.t < e.A.s + e.A.a && ad < e.A.reach + 40) { if (a.saw !== e.st.alive - e.t) { a.saw = e.st.alive - e.t; a.def = w.rnd() < S.parry ? 2 : w.rnd() < S.read ? 1 : 0; } if (e.t >= Math.min(S.react, e.A.s - 1) || S.react <= e.A.s) { if (a.def === 2 && e.t >= e.A.s - 6) { o.pd = 1; a.gy = 0; return o; } if (a.def === 1) { a.gy = [-1, 0, 1][e.A.band]; a.hold = 14; } } }
     if (e.act === 'spec' && !f.ddl && e.t > S.react && w.rnd() < S.parry * .25) { o.pd = 1; if (w.rnd() < .5) o.x = -face; return o; }
     if (a.hold > 0) { a.hold--; o.y = a.gy; o.x = 0; return o; }

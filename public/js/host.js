@@ -1,6 +1,6 @@
 // Ekran główny: poczekalnia, pętla gry, turniej, drabinka, wyprawa, wyniki i rozmowa z telefonami.
 import qrcode from '/vendor/qrcode.js';
-import { World } from './sim/world.js';
+import { World, noInput as newIdle } from './sim/world.js';
 import { Level } from './sim/level.js';
 import { Renderer } from './gfx/render.js';
 import { paintLevel } from './gfx/levelArt.js';
@@ -37,7 +37,7 @@ const net = new Net({
   busy: t => { $('b-title').textContent = t === 'busy' ? 'Gra już działa na innym ekranie' : 'Gra przeszła na inny ekran'; $('b-text').textContent = t === 'busy' ? 'Możesz przenieść ją tutaj. Telefony połączą się same.' : 'Ta karta już nie steruje rozgrywką.'; $('b-btn').textContent = t === 'busy' ? 'Przenieś tutaj' : 'Wróć tutaj'; $('busy').classList.add('on'); },
   msg: m => {
     if (m.t === 'host') { $('busy').classList.remove('on'); for (const q of [...players.values()]) if (q.kind === 'pad' && !m.pads.some(z => z.pid === q.pid)) players.delete(q.pid); m.pads.forEach(q => join(q.pid, q.profile, q.on)); lobby(); }
-    else if (m.t === 'join') join(m.pid, m.profile, true, m.re); else if (m.t === 'off') { const p = players.get(m.pid); if (p) { p.on = false; p.offAt = Date.now(); p.input = newInput(); lobby(); } } else if (m.t === 'gone') { players.delete(m.pid); lobby(); } else if (m.t === 'cmd') cmd(m.pid, m.c, m.v);
+    else if (m.t === 'join') join(m.pid, m.profile, true, m.re); else if (m.t === 'off') { const p = players.get(m.pid); if (p) { p.on = false; p.offAt = Date.now(); p.input = newInput(); lobby(); lostPad(p); } } else if (m.t === 'gone') { players.delete(m.pid); lobby(); if (waitFor === m.pid) pause(false); } else if (m.t === 'cmd') cmd(m.pid, m.c, m.v);
   },
 });
 $('b-btn').onclick = () => { $('busy').classList.remove('on'); net.open(true); };
@@ -52,6 +52,7 @@ const freeColor = not => { const used = new Set([...players.values()].filter(q =
 function join(pid, profile, on, re) {
   let p = players.get(pid); const fresh = !p; if (!p) players.set(pid, p = { pid, kind: 'pad', team: null, ready: false, input: newInput(), pts: 0 }); fix(profile); const [used, c] = freeColor(p); if (used.has(profile.color) && c >= 0) { profile.color = c; net.to(pid, { t: 'color', c }); }
   const was = p.on; p.profile = profile; p.on = on; if (!on && !p.offAt) p.offAt = Date.now(); if (fresh && on) { S.play({ k: 'joined' }); if (inMatch()) msg(`${profile.name} zagra od następnej rundy. Na razie siada na trybunie.`); }
+  if (on && waitFor === pid) pause(false);
   if (inMatch() && on && (!was || re)) { const f = world.byId.get(pid); p.last = ''; p.input = newInput(); if (f) youAre(f); else if (tip) net.to(pid, tipMsg()); } looks(); lobby();
 }
 const youAre = f => net.to(f.id, { t: 'you', team: spec.teams ? f.team : null, w: f.own, mode: spec.mode, map: spec.map });
@@ -70,7 +71,7 @@ function locals() {
   KB.forEach((k, n) => { const p = players.get(101 + n); if (p && p.kind === 'kb') kbDir(p.input, k); });
   for (const g of navigator.getGamepads ? navigator.getGamepads() : []) { if (!g) continue; const pid = 111 + g.index, p = players.get(pid); if (p) p.prev = padStep(p.input, g, p.prev); else if (phase === 'lobby' && players.size < 16 && readPad(g).btn.some(Boolean)) addLocal(pid, 'gpad', 'Pad ' + (g.index + 1)); }
 }
-// Telefon odzywa się co najmniej co 0,6 s. Gdy zamilknie, postać staje, a po 3 s walczy za gracza bot, aż wróci.
+// Telefon odzywa się co najmniej co 0,6 s. Gdy zamilknie, postać staje i czeka. Nigdy nie przejmuje jej bot.
 setInterval(() => { const t = performance.now(); for (const p of players.values()) if (p.kind === 'pad' && p.inAt && t - p.inAt > 1000) p.input.x = p.input.y = p.input.bits = 0; }, 200);
 setInterval(() => { if (phase === 'lobby') for (const p of humans()) if (p.kind === 'pad' && !p.on && Date.now() - p.offAt > 180000) { net.kick(p.pid); players.delete(p.pid); lobby(); } }, 5000);
 
@@ -111,7 +112,7 @@ function drawOpts() {
   if (W && saved().best) row('Zacznij od etapu', opt.etap + 1, () => setOpt('etap', opt.etap - 4), () => setOpt('etap', opt.etap + 4)); if (T) num('Liczba rund', 'runda'); if (one && M.line || D) num('Gramy do', 'rounds', v => v + plural(v, ' tortu', ' tortów', ' tortów')); if (one && M.line) num('Naraz w drużynie', 'active', v => v || 'Automat'); if (one && M.line || D || W) num('Ekrany do tortu', 'len');
   if (!W) yes('Klasycznie (sama szpada)', 'klasyk'); if (W || !opt.klasyk) yes('Supermoce', 'moce');
   if (T || one && M.lives) num('Życia', 'lives'); if (T || one && M.time) num('Czas', 'time', time, 30); if (one && M.teams) row('Drużyny', opt.teams > 1 ? opt.teams : 'Każdy za siebie', () => setOpt('teams', opt.teams <= 2 ? (opt.teams ? 0 : 4) : opt.teams - 1), () => setOpt('teams', opt.teams < 2 ? 2 : opt.teams === 4 ? 0 : opt.teams + 1));
-  if (!W) { num('Boty', 'bots', v => v || 'Brak'); num('Siła botów', 'botLevel', v => LEVELS[v]); } if (W || one && !opt.klasyk) yes('Wszystko otwarte', 'open'); yes('Polewa po 3 porażkach', 'mercy'); yes('Trybuna psoci', 'crowd');
+  if (!W) { num('Boty', 'bots', v => v || 'Brak'); if (!opt.bots) o.append(el('p', 'sub', 'Grają tylko ludzie.')); num('Siła botów', 'botLevel', v => LEVELS[v]); } if (W || one && !opt.klasyk) yes('Wszystko otwarte', 'open'); yes('Polewa po 3 porażkach', 'mercy'); yes('Trybuna psoci', 'crowd');
   if (one) { const c = el('div', 'chips'); for (const m of SPICE_IDS) { const on = opt.spices.includes(m), b = btn(SPICES[m].name, () => setOpt('spices', on ? opt.spices.filter(q => q !== m) : [...opt.spices, m])); b.className = on ? 'on' : ''; b.title = SPICES[m].desc; b.setAttribute('aria-pressed', on); c.append(b); } o.append(el('h3', '', 'Przyprawy'), c, el('p', '', opt.spices.length ? opt.spices.map(m => SPICES[m].desc).join(' ') : 'Dorzuć przyprawę, a zasady się zmienią.')); } o.scrollTop = top;
 }
 
@@ -124,14 +125,16 @@ function clRows() {
 $('c-ok').onclick = () => { if (clP) mem.set('pierniki-szafa', { ...mem.get('pierniki-szafa'), [clP.pid]: clP.profile }); clP = null; $('closet').classList.remove('on'); lobby(); };
 
 // ——— Układanie meczu ———
+// Boty wchodzą tylko wtedy, gdy ktoś je ustawi w polu Boty. Gdy brakuje ludzi, gra mówi o tym na ekranie i na telefonie kapitana.
+const few = (n, name) => `${name}: ${plural(n, 'brakuje 1 osoby', `brakuje ${n} osób`, `brakuje ${n} osób`)}. Dołączcie kolejnym telefonem albo ustawcie pole Boty.`, say = s => { msg(s); const c = captain(); if (c) net.to(c, { t: 'msg', s }); };
 function makeBots(n, level, over = {}) { // dorzuca boty do kompletu n, zachowując te, które już są
   const have = [...players.values()].filter(p => p.kind === 'bot'), names = shuffle(BOT_NAMES.filter(b => !have.some(h => h.profile.name === b))); while (have.length > n) players.delete(have.pop().pid); for (let i = have.length; i < n; i++) { let pid = 201; while (players.has(pid)) pid++; const used = new Set([...players.values()].map(p => p.profile.color)), cs = COLORS.map((_, q) => q).filter(q => !used.has(q)), p = { pid, kind: 'bot', on: true, pts: 0, input: newInput(), team: null, profile: { name: names[i] || 'Bot ' + i, color: cs.length ? pick(cs) : i % 16, hat: 'brak', weapon: pick(WEAPON_IDS), gear: Math.random() < .5 ? 'brak' : pick(GEAR_IDS), cls: pick(CLASS_IDS), power: pick(POWER_IDS), cry: '', ...over } }; players.set(pid, p); have.push(p); } for (const p of have) p.level = level; return have;
 }
 function split(list, teams) { const size = Array(teams).fill(0), cap = Math.ceil(list.length / teams), out = new Map(); for (const p of list) if (p.team != null && p.team < teams && size[p.team] < cap) { out.set(p.pid, p.team); size[p.team]++; } for (const p of shuffle(list)) if (!out.has(p.pid)) { const t = size.indexOf(Math.min(...size)); out.set(p.pid, t); size[t]++; } return out; }
 function start() { // z poczekalni
   if (phase !== 'lobby' && phase !== 'results') return; const hum = humans().filter(p => p.on); if (phase === 'lobby' || !plan) { plan = null; for (const p of players.values()) p.pts = 0; for (const p of [...players.values()]) if (p.kind === 'bot') players.delete(p.pid); }
-  if (!hum.length && !net.off && opt.bots < 2) return msg('Najpierw dołącz telefonem albo dodaj gracza na klawiaturze');
-  if (opt.plan === 'turniej') plan = new Turniej(opt.runda); else if (opt.plan === 'drabinka') { const need = Math.max(opt.bots, hum.length < 3 ? 4 - hum.length : 0); makeBots(Math.min(16 - hum.length, need), opt.botLevel); plan = new Drabinka([...players.values()].filter(p => p.on).map(p => p.pid)); } else if (opt.plan === 'wyprawa') { if (!hum.length) return msg('Na wyprawę musi iść choć jeden człowiek'); plan = new Wyprawa(Math.min(opt.etap, saved().best)); return trip(); }
+  const tot = hum.length + opt.bots; if (!hum.length && tot < 2) return say('Najpierw dołącz telefonem albo dodaj gracza na klawiaturze'); if ((opt.plan === 'turniej' || opt.plan === 'drabinka') && tot < 2) return say(few(2 - tot, PLANS[opt.plan].name));
+  if (opt.plan === 'turniej') plan = new Turniej(opt.runda); else if (opt.plan === 'drabinka') { makeBots(Math.min(16 - hum.length, opt.bots), opt.botLevel); plan = new Drabinka([...players.values()].filter(p => p.on).map(p => p.pid)); } else if (opt.plan === 'wyprawa') { if (!hum.length) return msg('Na wyprawę musi iść choć jeden człowiek'); plan = new Wyprawa(Math.min(opt.etap, saved().best)); return trip(); }
   nextMatch();
 }
 function nextMatch() {
@@ -146,8 +149,8 @@ function nextMatch() {
     const foes = Array.from({ length: Math.max(1, us.length + (plan.stage > 14 && us.length < 3 ? 1 : 0)) }, (_, i) => ({ p: { pid: 241 + i, kind: 'gang', on: true, level: lv, profile: { name: s.gang + (i ? ' ' + (i + 1) : ''), color: 6, ...s.look, weapon: s.arms[i % s.arms.length], cls: s.cls, power: pick(POWER_IDS), gear: s.gear || 'brak' } }, team: 1 }));
     return launch({ mode: 'lina', map: s.map, teams: 2, list: [...us, ...foes], o: { ...o, spices: [], rounds: 1, active: Math.min(2, us.length) }, round: `Etap ${plan.stage + 1} z ${TRIP.length}` });
   }
-  const R_ = plan ? plan.next(Math.max(2, hum.length + opt.bots)) : { mode: opt.mode, map: opt.map === 'losowa' ? mapFor(1 + Math.floor(Math.random() * 5), [lastMap]) : opt.map, teams: opt.teams > 1 ? opt.teams : 0, spices: o.spices }, M = MODES[R_.mode], need = Math.max(M.min, M.line ? 2 : M.coop ? 1 : 4);
-  let n = opt.bots; if (hum.length + n < (M.line || M.coop ? M.min : Math.max(M.min, hum.length < 3 ? need : 2))) { n = need - hum.length; if (hum.length && !plan) msg(n === 1 ? 'Dorzucam bota do pary' : `Mało Was, więc dorzucam boty: ${n}`); } if (M.force && (hum.length + n) % 2) n++; n = cl(n, 0, 16 - hum.length); makeBots(n, opt.botLevel);
+  const n = Math.min(opt.bots, 16 - hum.length), tot = hum.length + n, min = plan ? 2 : MODES[opt.mode].min; if (tot < min) { const s = few(min - tot, plan ? PLANS[plan.kind].name : MODES[opt.mode].name); if (phase !== 'lobby') toLobby(); return say(s); }
+  const R_ = plan ? plan.next(tot) : { mode: opt.mode, map: opt.map === 'losowa' ? mapFor(1 + Math.floor(Math.random() * 5), [lastMap]) : opt.map, teams: opt.teams > 1 ? opt.teams : 0, spices: o.spices }, M = MODES[R_.mode]; makeBots(n, opt.botLevel);
   const list = [...hum, ...[...players.values()].filter(p => p.kind === 'bot')], teams = M.force || (M.teams ? R_.teams : 0), sp = teams ? split(list, teams) : null; if (plan) for (const p of list) if (!plan.pts.has(p.pid)) plan.pts.set(p.pid, 0);
   launch({ mode: R_.mode, map: R_.map, teams, list: list.map(p => ({ p, team: sp ? sp.get(p.pid) : undefined })), o: { ...o, spices: R_.spices, rounds: plan ? 1 : o.rounds }, round: plan ? `Runda ${plan.r} z ${plan.n}${plan.final ? '. Finał, punkty × 2' : ''}` : '' });
 }
@@ -214,7 +217,9 @@ function tally(end) { if (!plan || !plan.offer) return; const n = humans().filte
 
 function drawLessons() { const o = $('lessons'); o.textContent = ''; for (const [id, q] of school.q) { const p = players.get(id); if (!p) continue; const d = el('div', 'les'); d.style.setProperty('--c', COLORS[p.profile.color][0]); d.style.setProperty('--w', q.i / LESSONS.length * 100 + '%'); d.append(el('b', '', p.profile.name), school.text(id), el('i')); o.append(d); net.to(id, { t: 'les', i: q.i, n: LESSONS.length, s: school.text(id) }); } }
 function toLobby() { plan = null; school = null; paused = false; tip = null; $('lessons').hidden = $('crowd').hidden = true; for (const p of [...players.values()]) if (p.kind === 'bot') players.delete(p.pid); else { p.ready = p.kind !== 'pad'; p.pts = 0; } phase = 'lobby'; attract(); show('lobby'); drawOpts(); cards(); looks(); sendLobby(); S.heat = 0; S.music('poczekalnia', 98, true); document.title = 'Napierniczanka'; }
-function pause(v) { if (phase !== 'game') return; paused = v; $('pause').classList.toggle('on', v); sendLobby(); }
+// Gdy w małym meczu komuś zgaśnie telefon, gra czeka na niego i rusza sama, gdy wróci.
+let waitFor = 0; function lostPad(p) { if (phase !== 'game' || paused || school || world.over || !world.byId.has(p.pid) || world.byId.get(p.pid).out || world.fighters.filter(f => f.id < 200).length > 4) return; pause(true); waitFor = p.pid; $('p-title').textContent = `Czekamy na: ${p.profile.name}`; $('p-text').textContent = 'Telefon stracił połączenie. Gra ruszy sama, gdy wróci.'; }
+function pause(v) { if (phase !== 'game') return; paused = v; waitFor = 0; $('p-title').textContent = 'Pauza'; $('p-text').textContent = ''; $('pause').classList.toggle('on', v); sendLobby(); }
 function attract() { const l = shuffle(WEAPON_IDS).slice(0, 6), map = pick(MAP_IDS.filter(m => MAPS[m].diff < 5 && !MAPS[m].dark)); l.forEach((_, i) => R.looks.set(300 + i, { color: i, hat: 'brak', gear: pick(GEAR_IDS), cls: pick(CLASS_IDS) })); world = new World({ map, mode: 'rzeznia', seed: 1 + Math.floor(Math.random() * 1e6), options: { time: 150, goal: 999, view: R.fit(640) }, players: l.map((weapon, i) => ({ id: 300 + i, name: '', bot: 3, weapon, gear: R.look(300 + i).gear, cls: R.look(300 + i).cls })) }); R.reset(world); }
 
 function cmd(pid, c, v) {
@@ -229,7 +234,7 @@ function cmd(pid, c, v) {
 // Wersja pokazowa na telefonie: kontroler leży na obrazie gry.
 const touch = net.off && matchMedia('(pointer: coarse)').matches ? new Touch(b => { const p = players.get(101); if (p) packet(p.input, [101, ...b]); }, () => pause(!paused)) : null;
 let cardI = 0, lobF = 0, prev = performance.now(), acc = 0, stT = 0; const inputs = new Map();
-function step() { for (const f of world.fighters) { const p = players.get(f.id); if (!p || p.kind === 'bot') continue; const away = !p.on || p.kind === 'pad' && p.inAt && performance.now() - p.inAt > 3000; f.bot = away ? 2 : 0; inputs.set(f.id, toSim(p.input)); } world.step(inputs); if (school) school.step(world); }
+function step() { for (const f of world.fighters) { const p = players.get(f.id); if (f.bot) continue; f.away = !p || !p.on || p.kind === 'pad' && p.inAt && performance.now() - p.inAt > 3000; inputs.set(f.id, p ? toSim(p.input) : newIdle()); } world.step(inputs); if (school) school.step(world); }
 function events(quiet) {
   for (const e of world.events) {
     R.event(e, world); if (quiet) continue; S.play(e); if (school) school.event(e); else moment(e); const f = e.id && world.byId.get(e.id);

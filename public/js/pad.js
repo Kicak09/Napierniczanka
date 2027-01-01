@@ -23,7 +23,7 @@ if (!WEAPONS[me.weapon]) me.weapon = 'rozen'; if (!GEAR[me.gear]) me.gear = 'bra
 const cfg = { size: 1, pos: {}, float: true, flip: false, vib: true, ...json('pierniki-cfg') }, wal = new Wallet(mem), saveCfg = () => mem.set('pierniki-cfg', JSON.stringify(cfg));
 let pid = 0, L = null, tab = 'bron', foc = 'cls', ready = false, st = {}, teamCol = null, look = null, want = null, lesson = '', px = null, tip = null, tipped = null, cr = { p: 0, v: 0 }, voted = null, got = [], place = null, sheetK = '', perkPick = null, standOff = false, T0 = performance.now();
 const vib = p => { if (cfg.vib && navigator.vibrate) try { navigator.vibrate(p); } catch { } }, playing = () => ctl.playing;
-let toT; function toast(s) { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toT); toT = setTimeout(() => $('toast').classList.remove('on'), 2600); }
+let toT; function toast(s, ms = 2600) { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toT); toT = setTimeout(() => $('toast').classList.remove('on'), ms); }
 
 // ——— Rozmowa z ekranem ———
 const link = new Link(token, { conn: s => { $('conn').hidden = !s; $('conn').textContent = s || ''; }, net: ms => { const n = $('net'); n.className = ms == null ? 'bad' : ms < 70 ? 'ok' : ms < 180 ? 'mid2' : 'bad'; if (ms != null) n.textContent = Math.round(ms) + ' ms'; }, msg: onMsg });
@@ -41,6 +41,7 @@ function onMsg(m) {
     case 'you': told(); ctl.sup = sup(); teamCol = m.team != null ? TEAMS[m.team].color : null; st = {}; over(''); lesson = ''; standOff = false; closeSheet(); stand(false); ctl.play(true); turn(); theme(); buttons(); note(m.team != null ? 'Drużyna: ' + TEAMS[m.team].name : MODES[m.mode].name); break;
     case 'st': state(m); break;
     case 'v': if (m.won) { note(m.s > 1 ? `Trafiony! Seria ${m.s}` : 'Trafiony!'); vib([25, 25, 50]); } else if (m.par) { note('Parada! Teraz oddaj'); vib([12, 20, 40]); } else if (m.ko) { over(m.h); vib([110, 40, 160]); flash(); } break;
+    case 'msg': toast(m.s, 5000); vib(20); break;
     case 'it': note(m.n); vib(m.hot ? [40, 40, 40] : 25); break; case 'nope': vib(8); break; case 'les': lesson = `${Math.min(m.i + 1, m.n)}/${m.n} ${m.s}`; $('note').textContent = lesson; vib(20); break;
     case 'place': place = m; if (L && L.phase === 'results') resultSheet(true); break;
     case 'pay': if (wal.pay(m.n, m.u)) { got.push(m); toast(`+${m.n} okruszków: ${m.why}`); cash(); if (sheetK === 'res') resultSheet(true); } break;
@@ -122,7 +123,7 @@ function page() {
   const side = (kind, name, rows, demoOn = true) => { const id = want && want.kind === kind ? want.id : me[kind]; if (want && want.kind === kind) D.append(buyBtn(kind, id)); if (demoOn) { const c = el('canvas'); c.id = 'demo'; c.width = 100; c.height = 63; D.append(c); } else { const c = el('canvas', 'pic'); drawPower(c, id); D.append(c); } D.append(el('h3', '', name)); for (const [a, b] of rows) { const q = el('p'); if (a) q.append(el('b', '', a + ' ')); q.append(b); D.append(q); } };
   const cur = k => want && want.kind === k ? want.id : eff()[k];
   if (tab === 'bron') {
-    const w = WEAPONS[cur('weapon')]; side('weapon', w.name, [['', w.desc], ['Moc: ' + w.spec + '.', w.sd], ['Słabość:', w.weak]]); const S = el('div', 'stats'); for (const [n, v] of [['Zasięg', w.reach / 50], ['Tempo', 11 / (w.s + w.r * .5)], ['Rzut', w.thr[1] / 260]]) { const s = el('div', 'stat', n), i = el('i'); i.style.setProperty('--w', Math.round(Math.min(1, v) * 100) + '%'); s.append(i); S.append(s); } D.querySelector('h3').after(S);
+    const w = WEAPONS[cur('weapon')]; side('weapon', w.name, [['', w.desc], ['Moc: ' + w.spec + '.', w.sd], ['Słabość:', w.weak]]); const S = el('div', 'stats'); for (const [n, v] of [['Zasięg', w.shoot ? 1 : w.reach / 61], ['Tempo', 11 / (w.s + w.r * .5)], ['Rzut', w.thr[1] / 260]]) { const s = el('div', 'stat', n), i = el('i'); i.style.setProperty('--w', Math.round(Math.min(1, v) * 100) + '%'); s.append(i); S.append(s); } D.querySelector('h3').after(S);
     tiles(p, 'weapon', WEAPON_IDS.map(k => [k, WEAPONS[k].name]), (cv, k) => wIcon(cv, k)); h('Droższa nie znaczy lepsza'); P('Każda broń jest inna i ma słabość. Codziennie dwie płatne są na próbę za darmo. Okruszki dostajesz za każdy mecz, także przegrany.');
   } else if (tab === 'klasa') {
     if (foc === 'power') { const q = POWERS[me.power]; side('power', q.name, [['Supermoc.', q.desc], ['', sup() ? 'Przycisk SUPER zapala się, gdy pasek jest pełny. Pasek rośnie z czasem, po trafieniach, paradach i śmierci.' : 'Supermoce są teraz wyłączone. Włącza je kapitan w zakładce Gra.']], false); }

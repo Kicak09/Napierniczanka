@@ -28,7 +28,7 @@ Podczas gry internet nie jest potrzebny. Najlepiej działa w Chrome lub Edge.
 - **Kod prowadzi pod zły adres**: kliknij „Nie działa? Pokaż inny adres” pod kodem.
 - **Sieć dla gości** często blokuje połączenia między urządzeniami. Użyj zwykłej sieci albo hotspotu.
 - **Dużo graczy**: komputer podłącz do routera kablem, a telefony trzymaj w sieci 5 GHz.
-- **Połączenie się rwie**: kwadrat u góry kontrolera pokazuje jego jakość. Podejdź bliżej routera i wyłącz oszczędzanie baterii. Telefon sam wraca do walki, a przez ten czas gra za Ciebie bot.
+- **Połączenie się rwie**: kwadrat u góry kontrolera pokazuje jego jakość. Podejdź bliżej routera i wyłącz oszczędzanie baterii. Gdy gracie w najwyżej cztery osoby, gra zatrzyma się i poczeka, aż telefon wróci. W większej grupie postać stoi w miejscu. Nigdy nie przejmuje jej bot.
 - **iPhone i pełny ekran**: otwórz stronę w Safari, potem **Udostępnij → Do ekranu początkowego** i uruchom grę z ikony.
 
 ## Sterowanie
@@ -66,7 +66,7 @@ Maksymalnie proste: smukła, płaska sylwetka w jednym kolorze, z dużych piksel
 - **10 przypraw**, które zmieniają zasady, na przykład słaba grawitacja albo tylko rzuty
 - **Trybuna**: kto czeka, ten typuje zwycięzcę, klaszcze i głosuje, co spadnie na planszę
 - **Klasycznie**: jedno pole w ustawieniach zostawia samą szpadę, bez klas, zbroi i supermocy
-- Do **16 graczy**, brakujących zastąpią boty na czterech poziomach
+- Do **16 graczy**. Boty wchodzą do gry tylko wtedy, gdy ustawisz je w polu **Boty** (do 10, cztery poziomy)
 
 ![Zbrojownia i kontroler w telefonie](docs/telefon.png)
 
@@ -84,7 +84,7 @@ Maksymalnie proste: smukła, płaska sylwetka w jednym kolorze, z dużych piksel
 
 Za każdy mecz, także przegrany, dostajesz okruszki: 40 za udział, 20 za wygraną i do 20 za styl. Kupujesz za nie bronie (150, 250 lub 400), zbroje (200, 300 lub 400) i ozdoby (80–300). Okruszków nie da się kupić za prawdziwe pieniądze.
 
-Klasy i supermoce są za darmo. Droższa broń jest inna, nie lepsza: w teście botów każda wygrywała od 40 do 54% starć, klasy od 45 do 52%, zbroje od 41 do 55%, a supermoce od 42 do 53%. Codziennie dwie płatne bronie są na próbę za darmo, a w turnieju i drabince otwarte jest wszystko. Portfel jest w Twoim telefonie, więc przenosi się z imprezy na imprezę.
+Klasy i supermoce są za darmo. Droższa broń jest inna, nie lepsza: w teście z 94 tysiącami pojedynków każda broń wygrywała od 46 do 57% starć, a klasy od 47 do 54%. Im dłuższa broń, tym wolniejszy zamach i tym dłużej się odsłaniasz, gdy ktoś ją zablokuje. Supermoce nie są idealnie równe: te, które atakują, wygrywają częściej niż te, które tylko pomagają. Codziennie dwie płatne bronie są na próbę za darmo, a w turnieju i drabince otwarte jest wszystko. Portfel jest w Twoim telefonie, więc przenosi się z imprezy na imprezę.
 
 ## Skąd te pomysły
 
@@ -100,6 +100,7 @@ node --test
 
 - `public/js/sim` zasady i fizyka (działają bez ekranu), `public/js/gfx` rysowanie, `public/js/host` duży ekran, `public/js/pad` telefon, `public/js/data` liczby i teksty
 - `node tools/balance.mjs` rozgrywa tysiące walk i pokazuje, czy bronie, klasy, zbroje i supermoce są równe (`bron`, `klasa`, `zbroja`, `moc`)
+- `node tools/pary.mjs` pokazuje, jak wypada każda broń przeciw każdej, gdy gracze pilnują odległości tak jak ludzie (`bron`, `klasa`, `zbroja`, `moc`)
 - `node tools/demo.mjs` składa grę w jeden plik HTML (potrzebuje `esbuild`)
 
 Kroje pisma Tiny5 i Jersey są na licencji OFL, NoSleep.js i qrcode-generator na MIT. Licencje leżą obok plików.
